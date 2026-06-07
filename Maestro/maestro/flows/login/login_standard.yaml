@@ -1,0 +1,91 @@
+# =============================================================================
+# FLOW: Standard Username + Password Login
+# =============================================================================
+# Test Data Source: testdata/${ENV}/users.yaml — standard_customer
+# Environment Variables Required:
+#   APP_ID, USERNAME, PASSWORD, OTP_VALUE (if MFA enabled)
+# =============================================================================
+
+appId: ${APP_ID}
+
+tags:
+  - login
+  - smoke
+  - regression
+  - authentication
+
+---
+# ── SETUP ──────────────────────────────────────────────────────────────────
+- runFlow: ../reusable/_setup.yaml
+
+- launchApp:
+    clearState: false
+
+- takeScreenshot: login_start
+
+# ── STEP 1: Reach login screen ──────────────────────────────────────────────
+- assertVisible:
+    anyOf:
+      - id: "screen_login"
+      - id: "screen_welcome"
+      - text: "Sign in"
+      - text: "Log in"
+
+- waitForAnimationToComplete
+
+# ── STEP 2: Enter username / customer ID ───────────────────────────────────
+- tapOn:
+    anyOf:
+      - id: "input_username"
+      - id: "input_email"
+      - id: "input_customer_id"
+
+- inputText: ${USERNAME}
+
+- hideKeyboard
+
+# ── STEP 3: Enter password ────────────────────────────────────────────────
+- tapOn:
+    anyOf:
+      - id: "input_password"
+      - id: "input_passcode"
+
+- inputText: ${PASSWORD}
+
+- hideKeyboard
+
+- takeScreenshot: login_credentials_entered
+
+# ── STEP 4: Submit login ───────────────────────────────────────────────────
+- tapOn:
+    anyOf:
+      - id: "btn_login"
+      - id: "btn_sign_in"
+      - text: "Sign in"
+      - text: "Log in"
+
+- waitForAnimationToComplete
+
+# ── STEP 5: Handle MFA / OTP (if triggered) ───────────────────────────────
+- optional: true
+  runFlow: ../reusable/_otp_entry.yaml
+  optional: true
+
+# ── STEP 6: Verify successful login ────────────────────────────────────────
+- assertVisible:
+    anyOf:
+      - id: "screen_dashboard"
+      - id: "screen_home"
+      - text: "Account summary"
+      - text: "Good morning"
+      - text: "Good afternoon"
+      - text: "Good evening"
+
+- takeScreenshot: login_success
+
+# ── AUDIT LOG ──────────────────────────────────────────────────────────────
+- evalScript: ${js:
+    output.log('[AUDIT] Login successful for user type: standard_customer');
+    output.log('[AUDIT] Environment: ' + (env.APP_ENV || 'unknown'));
+    output.log('[AUDIT] Timestamp: ' + new Date().toISOString());
+  }

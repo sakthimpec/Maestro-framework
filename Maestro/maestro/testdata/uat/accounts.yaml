@@ -1,0 +1,31 @@
+# =============================================================================
+# UAT ENVIRONMENT — ACCOUNT TEST DATA
+# =============================================================================
+
+accounts:
+  current_account_gbp:
+    account_number: "${UAT_CURRENT_ACC_NUMBER}"
+    sort_code: "${UAT_CURRENT_SORT_CODE}"
+    iban: "${UAT_CURRENT_IBAN}"
+    currency: "GBP"
+    account_type: "CURRENT"
+    owner_customer_id: "${UAT_STANDARD_CUSTOMER_ID}"
+
+  savings_account_gbp:
+    account_number: "${UAT_SAVINGS_ACC_NUMBER}"
+    sort_code: "${UAT_SAVINGS_SORT_CODE}"
+    iban: "${UAT_SAVINGS_IBAN}"
+    currency: "GBP"
+    account_type: "SAVINGS"
+    owner_customer_id: "${UAT_STANDARD_CUSTOMER_ID}"
+
+beneficiaries:
+  domestic_beneficiary:
+    name: "${UAT_BENE1_NAME}"
+    account_number: "${UAT_BENE1_ACC_NUMBER}"
+    sort_code: "${UAT_BENE1_SORT_CODE}"
+
+transfer_amounts:
+  small: "10.00"
+  medium: "250.00"
+  large: "1000.00"

@@ -1,0 +1,112 @@
+name: Maestro iOS Tests
+
+on:
+  push:
+    branches: [main, develop, release/**]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        required: true
+        default: "sit"
+        type: choice
+        options: [dev, sit, uat, prod]
+      suite:
+        description: "Test suite"
+        required: false
+        default: "all"
+        type: choice
+        options: [all, login, onboarding, payments, transfers, accounts, cards]
+      ios_simulator:
+        description: "iOS Simulator"
+        required: false
+        default: "iPhone 15 Pro"
+
+env:
+  APP_ENV: ${{ inputs.environment || 'sit' }}
+  TARGET_SUITE: ${{ inputs.suite || 'all' }}
+  IOS_SIMULATOR: ${{ inputs.ios_simulator || 'iPhone 15 Pro' }}
+  IOS_OS_VERSION: "17-0"
+
+jobs:
+  security-quality-gate:
+    name: Security & Quality Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Security scan
+        run: |
+          chmod +x maestro/utilities/security_scan.sh
+          ./maestro/utilities/security_scan.sh .
+
+  ios-test:
+    name: iOS Tests (${{ inputs.suite || 'smoke' }})
+    runs-on: macos-14
+    needs: security-quality-gate
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_15.4.app
+
+      - name: Install Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> $GITHUB_PATH
+
+      - name: Boot iOS Simulator
+        run: |
+          UDID=$(xcrun simctl list devices available | \
+            grep "${{ env.IOS_SIMULATOR }}" | \
+            grep "${{ env.IOS_OS_VERSION }}" | \
+            head -1 | \
+            grep -oE '[A-F0-9-]{36}')
+          if [[ -z "$UDID" ]]; then
+            echo "[CI] Creating new simulator..."
+            UDID=$(xcrun simctl create \
+              "${{ env.IOS_SIMULATOR }}" \
+              "com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro" \
+              "com.apple.CoreSimulator.SimRuntime.iOS-${{ env.IOS_OS_VERSION }}")
+          fi
+          xcrun simctl boot "$UDID" || true
+          echo "IOS_DEVICE_UDID=$UDID" >> $GITHUB_ENV
+          echo "[CI] Simulator booted: $UDID"
+
+      - name: Download iOS app build
+        run: |
+          echo "[CI] App build download step — configure your artifact source"
+          mkdir -p builds/ios
+          # aws s3 cp s3://your-bucket/builds/app-${APP_ENV}.app builds/ios/app.app
+
+      - name: Configure secrets
+        env:
+          SIT_STANDARD_USER: ${{ secrets.SIT_STANDARD_USER }}
+          SIT_STANDARD_PASS: ${{ secrets.SIT_STANDARD_PASS }}
+        run: echo "Secrets exported to environment"
+
+      - name: API health check
+        run: |
+          chmod +x scripts/api_health_check.sh
+          ./scripts/api_health_check.sh ${APP_ENV}
+
+      - name: Run Maestro Tests
+        run: |
+          chmod +x scripts/run_tests.sh
+          ./scripts/run_tests.sh \
+            --env ${APP_ENV} \
+            --platform ios \
+            --suite ${TARGET_SUITE}
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-report-ios-${{ env.APP_ENV }}-${{ github.run_id }}
+          path: |
+            maestro/reports/
+            screenshots/ios/
+          retention-days: 30

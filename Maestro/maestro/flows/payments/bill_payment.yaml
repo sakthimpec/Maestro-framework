@@ -1,0 +1,141 @@
+# =============================================================================
+# FLOW: Bill Payment
+# =============================================================================
+# Pays a registered biller (e.g. electricity, broadband, council tax).
+# Environment Variables: APP_ID, BILLER_NAME, BILLER_ID, CONSUMER_NUMBER,
+#   PAYMENT_AMOUNT, OTP_VALUE
+# =============================================================================
+
+appId: ${APP_ID}
+
+tags:
+  - payments
+  - bill_payment
+  - regression
+
+---
+- runFlow: ../reusable/_navigate_to_home.yaml
+
+- takeScreenshot: bill_payment_start
+
+# ── Navigate to Payments ───────────────────────────────────────────────────
+- tapOn:
+    anyOf:
+      - id: "tab_payments"
+      - text: "Payments"
+      - text: "Pay"
+
+- waitForAnimationToComplete
+
+- tapOn:
+    anyOf:
+      - id: "option_bill_payment"
+      - text: "Bill payment"
+      - text: "Pay a bill"
+
+- waitForAnimationToComplete
+
+- takeScreenshot: bill_payment_screen
+
+# ── Search / Select biller ─────────────────────────────────────────────────
+- tapOn:
+    anyOf:
+      - id: "input_biller_search"
+      - text: "Search billers"
+      - text: "Select biller"
+
+- inputText: ${BILLER_NAME}
+
+- waitForAnimationToComplete
+
+- tapOn:
+    anyOf:
+      - id: "biller_result_0"
+      - text: ${BILLER_NAME}
+
+- waitForAnimationToComplete
+
+# ── Enter consumer / reference number ─────────────────────────────────────
+- tapOn:
+    anyOf:
+      - id: "input_consumer_number"
+      - id: "input_reference"
+
+- inputText: ${CONSUMER_NUMBER}
+
+- hideKeyboard
+
+- tapOn:
+    anyOf:
+      - id: "btn_continue"
+      - text: "Continue"
+
+# ── Enter amount ────────────────────────────────────────────────────────────
+- waitForAnimationToComplete
+
+- tapOn:
+    anyOf:
+      - id: "input_amount"
+      - id: "input_payment_amount"
+
+- inputText: ${PAYMENT_AMOUNT}
+
+- hideKeyboard
+
+- takeScreenshot: bill_payment_amount_entered
+
+- tapOn:
+    anyOf:
+      - id: "btn_continue"
+      - text: "Continue"
+      - text: "Next"
+
+# ── Review screen ──────────────────────────────────────────────────────────
+- waitForAnimationToComplete
+
+- assertVisible:
+    anyOf:
+      - id: "screen_payment_review"
+      - text: "Review payment"
+      - text: "Confirm payment"
+
+- assertVisible: ${BILLER_NAME}
+- assertVisible: ${PAYMENT_AMOUNT}
+
+- takeScreenshot: bill_payment_review
+
+- tapOn:
+    anyOf:
+      - id: "btn_confirm"
+      - id: "btn_pay_now"
+      - text: "Confirm"
+      - text: "Pay now"
+
+# ── OTP / Biometric authorisation ──────────────────────────────────────────
+- optional: true
+  runFlow: ../reusable/_otp_entry.yaml
+  optional: true
+
+- optional: true
+  runFlow: ../reusable/_pin_entry.yaml
+  optional: true
+
+# ── Payment success ────────────────────────────────────────────────────────
+- waitForAnimationToComplete:
+    timeout: 15000
+
+- assertVisible:
+    anyOf:
+      - id: "screen_payment_success"
+      - text: "Payment successful"
+      - text: "Payment sent"
+      - text: "Success"
+
+- takeScreenshot: bill_payment_success
+
+- evalScript: ${js:
+    output.log('[AUDIT] Bill payment completed');
+    output.log('[AUDIT] Biller: ' + (env.BILLER_NAME || 'masked'));
+    output.log('[AUDIT] Amount: ' + (env.PAYMENT_AMOUNT || 'masked'));
+    output.log('[AUDIT] Timestamp: ' + new Date().toISOString());
+  }

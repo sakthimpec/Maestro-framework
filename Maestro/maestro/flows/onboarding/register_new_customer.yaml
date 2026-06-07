@@ -1,0 +1,178 @@
+# =============================================================================
+# FLOW: New Customer Registration / Onboarding
+# =============================================================================
+# Covers: identity verification → KYC document upload → account creation
+# Environment Variables: APP_ID, NEW_FIRST_NAME, NEW_LAST_NAME, NEW_EMAIL,
+#   NEW_MOBILE, NEW_DOB, NEW_POSTCODE, NEW_PASSWORD, OTP_VALUE
+# =============================================================================
+
+appId: ${APP_ID}
+
+tags:
+  - onboarding
+  - registration
+  - regression
+  - kyc
+
+---
+- runFlow: ../reusable/_setup.yaml
+
+- launchApp:
+    clearState: true
+
+- takeScreenshot: onboarding_start
+
+# ── STEP 1: Get started ────────────────────────────────────────────────────
+- tapOn:
+    anyOf:
+      - id: "btn_get_started"
+      - id: "btn_open_account"
+      - text: "Get started"
+      - text: "Open an account"
+
+- waitForAnimationToComplete
+
+# ── STEP 2: Personal details ───────────────────────────────────────────────
+- assertVisible:
+    anyOf:
+      - text: "Personal details"
+      - text: "Tell us about yourself"
+      - id: "screen_personal_details"
+
+- tapOn:
+    id: "input_first_name"
+
+- inputText: ${NEW_FIRST_NAME}
+
+- tapOn:
+    id: "input_last_name"
+
+- inputText: ${NEW_LAST_NAME}
+
+- tapOn:
+    id: "input_dob"
+
+- inputText: ${NEW_DOB}
+
+- takeScreenshot: onboarding_personal_details
+
+- tapOn:
+    anyOf:
+      - id: "btn_continue"
+      - text: "Continue"
+      - text: "Next"
+
+# ── STEP 3: Contact details ────────────────────────────────────────────────
+- waitForAnimationToComplete
+
+- tapOn:
+    id: "input_email"
+
+- inputText: ${NEW_EMAIL}
+
+- tapOn:
+    id: "input_mobile"
+
+- inputText: ${NEW_MOBILE}
+
+- tapOn:
+    anyOf:
+      - id: "btn_continue"
+      - text: "Continue"
+
+# ── STEP 4: Mobile OTP verification ───────────────────────────────────────
+- runFlow: ../reusable/_otp_entry.yaml
+
+# ── STEP 5: Address lookup ─────────────────────────────────────────────────
+- waitForAnimationToComplete
+
+- tapOn:
+    anyOf:
+      - id: "input_postcode"
+      - text: "Enter postcode"
+
+- inputText: ${NEW_POSTCODE}
+
+- tapOn:
+    anyOf:
+      - id: "btn_find_address"
+      - text: "Find address"
+
+- waitForAnimationToComplete
+
+- tapOn:
+    index: 0
+
+- tapOn:
+    anyOf:
+      - id: "btn_continue"
+      - text: "Continue"
+
+# ── STEP 6: Create password ────────────────────────────────────────────────
+- waitForAnimationToComplete
+
+- tapOn:
+    id: "input_password"
+
+- inputText: ${NEW_PASSWORD}
+
+- tapOn:
+    id: "input_confirm_password"
+
+- inputText: ${NEW_PASSWORD}
+
+- tapOn:
+    anyOf:
+      - id: "btn_continue"
+      - text: "Continue"
+
+# ── STEP 7: Terms & Conditions ─────────────────────────────────────────────
+- waitForAnimationToComplete
+
+- tapOn:
+    anyOf:
+      - id: "checkbox_terms"
+      - id: "checkbox_accept"
+
+- tapOn:
+    anyOf:
+      - id: "btn_accept_and_continue"
+      - text: "Accept and continue"
+      - text: "I agree"
+
+# ── STEP 8: Identity verification (KYC) ───────────────────────────────────
+- waitForAnimationToComplete
+
+- takeScreenshot: onboarding_kyc_start
+
+- tapOn:
+    anyOf:
+      - id: "btn_verify_identity"
+      - text: "Verify your identity"
+
+# KYC document selection
+- tapOn:
+    anyOf:
+      - id: "option_passport"
+      - text: "Passport"
+
+- takeScreenshot: onboarding_kyc_document_selected
+
+# ── STEP 9: Account created ────────────────────────────────────────────────
+- waitForAnimationToComplete:
+    timeout: 30000
+
+- takeScreenshot: onboarding_complete
+
+- assertVisible:
+    anyOf:
+      - text: "Welcome"
+      - text: "Account created"
+      - text: "You're all set"
+      - id: "screen_onboarding_success"
+
+- evalScript: ${js:
+    output.log('[AUDIT] New customer registration completed');
+    output.log('[AUDIT] Email: ' + (env.NEW_EMAIL || 'masked'));
+    output.log('[AUDIT] Timestamp: ' + new Date().toISOString());
+  }

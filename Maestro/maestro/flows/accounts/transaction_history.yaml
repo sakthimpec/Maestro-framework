@@ -1,0 +1,79 @@
+# =============================================================================
+# FLOW: Transaction History
+# =============================================================================
+# Verifies transaction list loads, can be filtered, and detail is accessible.
+# =============================================================================
+
+appId: ${APP_ID}
+
+tags:
+  - accounts
+  - transactions
+  - regression
+
+---
+- runFlow: ../reusable/_navigate_to_home.yaml
+
+# Navigate to transactions
+- tapOn:
+    anyOf:
+      - id: "tab_transactions"
+      - id: "btn_view_transactions"
+      - text: "Transactions"
+      - text: "Transaction history"
+
+- waitForAnimationToComplete
+
+- takeScreenshot: transaction_history_start
+
+- assertVisible:
+    anyOf:
+      - id: "list_transactions"
+      - id: "screen_transactions"
+
+# ── Apply date filter ──────────────────────────────────────────────────────
+- optional: true
+  tapOn:
+    anyOf:
+      - id: "btn_filter"
+      - id: "icon_filter"
+      - text: "Filter"
+    optional: true
+
+- optional: true
+  tapOn:
+    anyOf:
+      - text: "Last 30 days"
+      - id: "filter_last_30_days"
+    optional: true
+
+- optional: true
+  tapOn:
+    anyOf:
+      - text: "Apply"
+      - id: "btn_apply_filter"
+    optional: true
+
+- waitForAnimationToComplete
+
+- takeScreenshot: transaction_history_filtered
+
+# ── Open first transaction ─────────────────────────────────────────────────
+- tapOn:
+    index: 0
+    id: "transaction_item"
+
+- waitForAnimationToComplete
+
+- assertVisible:
+    anyOf:
+      - id: "screen_transaction_detail"
+      - text: "Transaction details"
+      - text: "Reference"
+
+- takeScreenshot: transaction_detail
+
+- evalScript: ${js:
+    output.log('[AUDIT] Transaction history accessed');
+    output.log('[AUDIT] Timestamp: ' + new Date().toISOString());
+  }

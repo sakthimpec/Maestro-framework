@@ -1,0 +1,30 @@
+# =============================================================================
+# FLOW: Login Screen — Accessibility Validation (WCAG 2.1 AA)
+# =============================================================================
+
+appId: ${APP_ID}
+
+tags:
+  - login
+  - accessibility
+  - wcag
+  - a11y
+
+---
+- runFlow: ../reusable/_setup.yaml
+
+- launchApp:
+    clearState: true
+
+- runFlow: ../reusable/_accessibility_check.yaml
+  env:
+    SCREEN_NAME: login
+
+- takeScreenshot: login_accessibility_audit
+
+- evalScript: ${js:
+    output.log('[A11Y] Login screen accessibility check completed');
+    output.log('[A11Y] WCAG 2.1 AA — automated portion complete');
+    output.log('[A11Y] See compliance_checklist.md for manual items');
+    output.log('[AUDIT] Timestamp: ' + new Date().toISOString());
+  }

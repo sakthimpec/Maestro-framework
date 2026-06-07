@@ -1,0 +1,40 @@
+# =============================================================================
+# FLOW: PIN-based Login
+# =============================================================================
+# Environment Variables: APP_ID, USER_PIN, PIN_DIGIT_1..6
+# =============================================================================
+
+appId: ${APP_ID}
+
+tags:
+  - login
+  - pin
+  - regression
+  - authentication
+
+---
+- runFlow: ../reusable/_setup.yaml
+
+- launchApp:
+    clearState: false
+
+- takeScreenshot: pin_login_start
+
+- assertVisible:
+    anyOf:
+      - id: "screen_pin"
+      - text: "Enter your PIN"
+      - text: "Enter PIN"
+
+- waitForAnimationToComplete
+
+- runFlow: ../reusable/_pin_entry.yaml
+
+- waitForAnimationToComplete
+
+- assertVisible:
+    anyOf:
+      - id: "screen_dashboard"
+      - id: "screen_home"
+
+- takeScreenshot: pin_login_success

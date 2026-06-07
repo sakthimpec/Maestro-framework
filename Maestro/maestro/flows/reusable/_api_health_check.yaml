@@ -1,0 +1,14 @@
+# =============================================================================
+# REUSABLE — API HEALTH CHECK
+# =============================================================================
+# Validates that backend services are reachable before starting UI tests.
+# Prevents misleading UI failures caused by backend downtime.
+# Environment URL is sourced from environments.yaml via APP_BASE_URL env var.
+# =============================================================================
+
+appId: ${APP_ID}
+---
+# The health check is performed via the shell before Maestro boots the app.
+# This flow serves as a documentation marker — actual HTTP check is in
+# scripts/api_health_check.sh which must run before `maestro test`.
+- evalScript: ${js: output.log('[HEALTH] API health check delegated to pre-flight script')}

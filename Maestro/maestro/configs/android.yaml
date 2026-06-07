@@ -1,0 +1,97 @@
+# =============================================================================
+# ANDROID DEVICE & APPLICATION CONFIGURATION
+# =============================================================================
+# Change ONLY the values in the "application" section when starting a new project.
+# Everything else is reusable across banking applications.
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# APPLICATION — CHANGE THESE FOR EACH NEW PROJECT
+# ---------------------------------------------------------------------------
+application:
+  app_id: "com.bankingapp.android"        # ← Package ID: change per project
+  app_name: "Banking App"                 # ← Display name
+  apk_path: "./builds/android/app.apk"   # ← APK location
+  app_version: ""                         # ← Leave empty to auto-detect
+  clear_state_between_tests: true
+
+# ---------------------------------------------------------------------------
+# DEVICE CONFIGURATION
+# ---------------------------------------------------------------------------
+device:
+  # Local device (USB / emulator)
+  platform: "android"
+  platform_version: "14"
+  device_name: "${ANDROID_DEVICE_NAME}"   # Set via env var or .env file
+  udid: "${ANDROID_DEVICE_UDID}"          # Set via env var or .env file
+
+  # Emulator defaults (used when ANDROID_DEVICE_UDID is not set)
+  emulator:
+    name: "Pixel_7_API_34"
+    avd: "Pixel_7_API_34"
+    headless: false
+
+# ---------------------------------------------------------------------------
+# DEVICE FARM CONFIGURATION (BrowserStack / Sauce Labs)
+# ---------------------------------------------------------------------------
+device_farm:
+  enabled: false
+  provider: "browserstack"               # "browserstack" | "saucelabs" | "firebase"
+
+  browserstack:
+    username: "${BROWSERSTACK_USERNAME}"
+    access_key: "${BROWSERSTACK_ACCESS_KEY}"
+    devices:
+      - name: "Samsung Galaxy S23"
+        os_version: "13.0"
+      - name: "Google Pixel 7"
+        os_version: "13.0"
+      - name: "Xiaomi Redmi Note 11"
+        os_version: "12.0"
+
+  saucelabs:
+    username: "${SAUCELABS_USERNAME}"
+    access_key: "${SAUCELABS_ACCESS_KEY}"
+    region: "eu"
+    devices:
+      - name: "Samsung Galaxy S23"
+        platform_version: "13"
+
+# ---------------------------------------------------------------------------
+# MAESTRO EXECUTION SETTINGS
+# ---------------------------------------------------------------------------
+maestro:
+  timeout_ms: 15000
+  wait_for_animation_to_complete_ms: 1000
+  element_tap_timeout_ms: 5000
+  scroll_duration_ms: 500
+  launch_arguments: []
+  permissions:
+    camera: "allow"
+    microphone: "allow"
+    notifications: "allow"
+    location: "allow"
+    biometric: "allow"
+
+# ---------------------------------------------------------------------------
+# ACCESSIBILITY
+# ---------------------------------------------------------------------------
+accessibility:
+  enabled: true
+  wcag_level: "AA"                       # "A" | "AA" | "AAA"
+  report_violations: true
+
+# ---------------------------------------------------------------------------
+# LOCALIZATION
+# ---------------------------------------------------------------------------
+localization:
+  default_locale: "en-GB"
+  supported_locales:
+    - "en-GB"
+    - "ar-SA"
+    - "ur-PK"
+    - "hi-IN"
+    - "zh-CN"
+  rtl_locales:
+    - "ar-SA"
+    - "ur-PK"

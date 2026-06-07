@@ -1,0 +1,99 @@
+# =============================================================================
+# FLOW: Device Registration (Trusted Device Setup)
+# =============================================================================
+# Registers the current device as a trusted device post-login.
+# Covers: push notification permission, biometric setup, PIN creation.
+# =============================================================================
+
+appId: ${APP_ID}
+
+tags:
+  - onboarding
+  - device_registration
+  - security
+  - regression
+
+---
+- runFlow: ../reusable/_setup.yaml
+
+- launchApp:
+    clearState: false
+
+- takeScreenshot: device_registration_start
+
+# ── Set up biometrics ──────────────────────────────────────────────────────
+- assertVisible:
+    anyOf:
+      - id: "screen_setup_biometric"
+      - text: "Set up Face ID"
+      - text: "Set up fingerprint"
+      - text: "Quick login"
+
+- takeScreenshot: biometric_setup_screen
+
+- tapOn:
+    anyOf:
+      - id: "btn_enable_biometric"
+      - text: "Set up Face ID"
+      - text: "Enable fingerprint"
+      - text: "Enable biometric"
+
+- waitForAnimationToComplete
+
+# OS biometric enrolment prompt
+- optional: true
+  tapOn:
+    text: "Allow"
+    optional: true
+
+- waitForAnimationToComplete
+
+# ── Set up PIN ─────────────────────────────────────────────────────────────
+- assertVisible:
+    anyOf:
+      - id: "screen_create_pin"
+      - text: "Create a PIN"
+      - text: "Choose a PIN"
+
+- runFlow: ../reusable/_pin_entry.yaml
+
+- waitForAnimationToComplete
+
+# Confirm PIN (entered twice)
+- optional: true
+  runFlow: ../reusable/_pin_entry.yaml
+  optional: true
+
+- waitForAnimationToComplete
+
+# ── Enable notifications ───────────────────────────────────────────────────
+- optional: true
+  tapOn:
+    anyOf:
+      - id: "btn_enable_notifications"
+      - text: "Enable notifications"
+      - text: "Allow notifications"
+    optional: true
+
+- optional: true
+  tapOn:
+    text: "Allow"
+    optional: true
+
+# ── Complete ───────────────────────────────────────────────────────────────
+- waitForAnimationToComplete
+
+- assertVisible:
+    anyOf:
+      - text: "You're all set"
+      - text: "Setup complete"
+      - id: "screen_setup_complete"
+      - id: "screen_dashboard"
+
+- takeScreenshot: device_registration_complete
+
+- evalScript: ${js:
+    output.log('[AUDIT] Device registration completed');
+    output.log('[SECURITY] Biometric and PIN registered on device');
+    output.log('[AUDIT] Timestamp: ' + new Date().toISOString());
+  }

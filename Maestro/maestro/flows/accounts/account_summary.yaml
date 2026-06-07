@@ -1,0 +1,59 @@
+# =============================================================================
+# FLOW: Account Summary
+# =============================================================================
+# Verifies all accounts are visible with balances on the dashboard.
+# Pre-requisite: User is logged in.
+# =============================================================================
+
+appId: ${APP_ID}
+
+tags:
+  - accounts
+  - smoke
+  - regression
+
+---
+- runFlow: ../reusable/_navigate_to_home.yaml
+
+- takeScreenshot: account_summary_start
+
+# ── Verify account cards are present ──────────────────────────────────────
+- assertVisible:
+    anyOf:
+      - id: "screen_dashboard"
+      - id: "section_accounts"
+
+- assertVisible:
+    anyOf:
+      - id: "account_card_current"
+      - text: "Current Account"
+
+- takeScreenshot: account_summary_list
+
+# ── Tap into account detail ────────────────────────────────────────────────
+- tapOn:
+    anyOf:
+      - id: "account_card_current"
+      - text: "Current Account"
+
+- waitForAnimationToComplete
+
+- assertVisible:
+    anyOf:
+      - id: "screen_account_detail"
+      - text: "Available balance"
+      - text: "Current balance"
+
+- takeScreenshot: account_detail
+
+# ── Verify transaction list is present ────────────────────────────────────
+- assertVisible:
+    anyOf:
+      - id: "list_transactions"
+      - text: "Recent transactions"
+      - text: "Transaction history"
+
+- evalScript: ${js:
+    output.log('[AUDIT] Account summary viewed');
+    output.log('[AUDIT] Timestamp: ' + new Date().toISOString());
+  }

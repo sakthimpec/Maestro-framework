@@ -1,0 +1,15 @@
+# =============================================================================
+# REUSABLE — CLEAR APPLICATION STATE
+# =============================================================================
+# Resets the app to a clean initial state between test runs.
+# Called automatically by _setup.yaml.
+# =============================================================================
+
+appId: ${APP_ID}
+---
+- clearState
+- clearKeychain
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    stopApp: true

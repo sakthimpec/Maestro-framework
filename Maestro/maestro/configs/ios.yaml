@@ -1,0 +1,97 @@
+# =============================================================================
+# iOS DEVICE & APPLICATION CONFIGURATION
+# =============================================================================
+# Change ONLY the values in the "application" section when starting a new project.
+# Everything else is reusable across banking applications.
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# APPLICATION — CHANGE THESE FOR EACH NEW PROJECT
+# ---------------------------------------------------------------------------
+application:
+  app_id: "com.bankingapp.ios"            # ← Bundle ID: change per project
+  app_name: "Banking App"                 # ← Display name
+  ipa_path: "./builds/ios/app.ipa"        # ← IPA location (device)
+  app_path: "./builds/ios/app.app"        # ← .app location (simulator)
+  app_version: ""                         # ← Leave empty to auto-detect
+  clear_state_between_tests: true
+
+# ---------------------------------------------------------------------------
+# DEVICE CONFIGURATION
+# ---------------------------------------------------------------------------
+device:
+  platform: "ios"
+  platform_version: "17"
+  device_name: "${IOS_DEVICE_NAME}"       # Set via env var or .env file
+  udid: "${IOS_DEVICE_UDID}"              # Set via env var or .env file
+
+  # Simulator defaults (used when IOS_DEVICE_UDID is not set)
+  simulator:
+    name: "iPhone 15 Pro"
+    runtime: "com.apple.CoreSimulator.SimRuntime.iOS-17-0"
+
+# ---------------------------------------------------------------------------
+# DEVICE FARM CONFIGURATION
+# ---------------------------------------------------------------------------
+device_farm:
+  enabled: false
+  provider: "browserstack"
+
+  browserstack:
+    username: "${BROWSERSTACK_USERNAME}"
+    access_key: "${BROWSERSTACK_ACCESS_KEY}"
+    devices:
+      - name: "iPhone 15 Pro"
+        os_version: "17"
+      - name: "iPhone 14"
+        os_version: "16"
+      - name: "iPad Air 5"
+        os_version: "16"
+
+  saucelabs:
+    username: "${SAUCELABS_USERNAME}"
+    access_key: "${SAUCELABS_ACCESS_KEY}"
+    region: "eu"
+    devices:
+      - name: "iPhone 15 Pro Simulator"
+        platform_version: "17"
+
+# ---------------------------------------------------------------------------
+# MAESTRO EXECUTION SETTINGS
+# ---------------------------------------------------------------------------
+maestro:
+  timeout_ms: 20000
+  wait_for_animation_to_complete_ms: 1500
+  element_tap_timeout_ms: 8000
+  scroll_duration_ms: 700
+  launch_arguments: []
+  permissions:
+    camera: "allow"
+    microphone: "allow"
+    notifications: "allow"
+    location: "allow"
+    face_id: "allow"
+
+# ---------------------------------------------------------------------------
+# ACCESSIBILITY
+# ---------------------------------------------------------------------------
+accessibility:
+  enabled: true
+  wcag_level: "AA"
+  report_violations: true
+  voiceover_testing: false
+
+# ---------------------------------------------------------------------------
+# LOCALIZATION
+# ---------------------------------------------------------------------------
+localization:
+  default_locale: "en-GB"
+  supported_locales:
+    - "en-GB"
+    - "ar-SA"
+    - "ur-PK"
+    - "hi-IN"
+    - "zh-CN"
+  rtl_locales:
+    - "ar-SA"
+    - "ur-PK"

@@ -1,0 +1,180 @@
+// =============================================================================
+// JENKINS PIPELINE — Enterprise Mobile Banking Framework
+// =============================================================================
+// Requires Jenkins plugins:
+//   - Pipeline
+//   - Git
+//   - Credentials Binding
+//   - JUnit
+//   - HTML Publisher
+//   - AnsiColor
+// =============================================================================
+
+pipeline {
+    agent none
+
+    parameters {
+        choice(
+            name: 'ENVIRONMENT',
+            choices: ['dev', 'sit', 'uat', 'prod'],
+            description: 'Target test environment'
+        )
+        choice(
+            name: 'PLATFORM',
+            choices: ['android', 'ios', 'both'],
+            description: 'Mobile platform to test'
+        )
+        choice(
+            name: 'SUITE',
+            choices: ['smoke', 'all', 'login', 'onboarding', 'payments', 'transfers', 'accounts', 'cards'],
+            description: 'Test suite to execute'
+        )
+        booleanParam(
+            name: 'DEVICE_FARM',
+            defaultValue: false,
+            description: 'Run on BrowserStack device farm'
+        )
+    }
+
+    options {
+        timestamps()
+        ansiColor('xterm')
+        timeout(time: 90, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '30', artifactNumToKeepStr: '10'))
+    }
+
+    environment {
+        APP_ENV = "${params.ENVIRONMENT}"
+        MAESTRO_HOME = "${HOME}/.maestro/bin"
+        FRAMEWORK_VERSION = "1.0.0"
+    }
+
+    stages {
+        stage('Quality Gate') {
+            agent { label 'linux' }
+            steps {
+                checkout scm
+                sh '''
+                    chmod +x maestro/utilities/security_scan.sh
+                    ./maestro/utilities/security_scan.sh .
+                '''
+                sh '''
+                    python3 -m pip install pyyaml --quiet
+                    python3 -c "
+import yaml, sys, os
+errors = []
+for root, dirs, files in os.walk('maestro/flows'):
+  for f in files:
+    if f.endswith('.yaml'):
+      p = os.path.join(root, f)
+      try: yaml.safe_load(open(p).read())
+      except Exception as e: errors.append(f'{p}: {e}')
+if errors:
+  [print('FAIL:', e) for e in errors]
+  sys.exit(1)
+print('YAML validation passed')
+"
+                '''
+            }
+        }
+
+        stage('Android Tests') {
+            when {
+                anyOf {
+                    expression { params.PLATFORM == 'android' }
+                    expression { params.PLATFORM == 'both' }
+                }
+            }
+            agent { label 'macos-android' }
+            steps {
+                checkout scm
+                withCredentials([
+                    string(credentialsId: "${params.ENVIRONMENT}-standard-user",    variable: 'DEV_STANDARD_USER'),
+                    string(credentialsId: "${params.ENVIRONMENT}-standard-pass",    variable: 'DEV_STANDARD_PASS'),
+                    string(credentialsId: "${params.ENVIRONMENT}-standard-cust-id", variable: 'DEV_STANDARD_CUSTOMER_ID')
+                ]) {
+                    sh '''
+                        export PATH="$MAESTRO_HOME:$PATH"
+                        command -v maestro || curl -Ls "https://get.maestro.mobile.dev" | bash
+                        chmod +x scripts/run_tests.sh scripts/api_health_check.sh
+                        ./scripts/api_health_check.sh $APP_ENV
+                        ./scripts/run_tests.sh \
+                          --env $APP_ENV \
+                          --platform android \
+                          --suite $SUITE
+                    '''
+                }
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true,
+                          testResults: 'maestro/reports/raw/*.xml'
+                    publishHTML(target: [
+                        allowMissing: true,
+                        alwaysLinkToLastBuild: true,
+                        keepAll: true,
+                        reportDir: 'maestro/reports',
+                        reportFiles: '*.html',
+                        reportName: "Maestro Android Report — ${params.ENVIRONMENT}"
+                    ])
+                    archiveArtifacts allowEmptyArchive: true,
+                                     artifacts: 'maestro/reports/**, screenshots/android/**'
+                }
+            }
+        }
+
+        stage('iOS Tests') {
+            when {
+                anyOf {
+                    expression { params.PLATFORM == 'ios' }
+                    expression { params.PLATFORM == 'both' }
+                }
+            }
+            agent { label 'macos-xcode' }
+            steps {
+                checkout scm
+                withCredentials([
+                    string(credentialsId: "${params.ENVIRONMENT}-ios-standard-user", variable: 'IOS_STANDARD_USER'),
+                    string(credentialsId: "${params.ENVIRONMENT}-ios-standard-pass", variable: 'IOS_STANDARD_PASS')
+                ]) {
+                    sh '''
+                        export PATH="$MAESTRO_HOME:$PATH"
+                        command -v maestro || curl -Ls "https://get.maestro.mobile.dev" | bash
+                        chmod +x scripts/run_tests.sh
+                        ./scripts/run_tests.sh \
+                          --env $APP_ENV \
+                          --platform ios \
+                          --suite $SUITE
+                    '''
+                }
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true,
+                          testResults: 'maestro/reports/raw/*.xml'
+                    archiveArtifacts allowEmptyArchive: true,
+                                     artifacts: 'maestro/reports/**, screenshots/ios/**'
+                }
+            }
+        }
+    }
+
+    post {
+        failure {
+            emailext(
+                subject: "FAILED: Banking Tests — ${params.ENVIRONMENT} ${params.PLATFORM} #${BUILD_NUMBER}",
+                body: """
+Build: ${BUILD_URL}
+Environment: ${params.ENVIRONMENT}
+Platform: ${params.PLATFORM}
+Suite: ${params.SUITE}
+Status: FAILED
+                """,
+                recipientProviders: [[$class: 'DevelopersRecipientProvider']]
+            )
+        }
+        success {
+            echo "[PIPELINE] All tests passed."
+        }
+    }
+}

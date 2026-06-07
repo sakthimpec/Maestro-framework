@@ -1,0 +1,37 @@
+# =============================================================================
+# SIT ENVIRONMENT — USER TEST DATA
+# =============================================================================
+# All values sourced from environment variables / secrets store.
+# Never hardcode credentials. Rotate secrets before each release.
+# =============================================================================
+
+users:
+  standard_customer:
+    username: "${SIT_STANDARD_USER}"
+    password: "${SIT_STANDARD_PASS}"
+    customer_id: "${SIT_STANDARD_CUSTOMER_ID}"
+    display_name: "Test User One"
+    mobile_number: "${SIT_STANDARD_MOBILE}"
+    email: "${SIT_STANDARD_EMAIL}"
+    biometric_enrolled: true
+    pin: "${SIT_STANDARD_PIN}"
+
+  premium_customer:
+    username: "${SIT_PREMIUM_USER}"
+    password: "${SIT_PREMIUM_PASS}"
+    customer_id: "${SIT_PREMIUM_CUSTOMER_ID}"
+    display_name: "Test User Premium"
+    mobile_number: "${SIT_PREMIUM_MOBILE}"
+    email: "${SIT_PREMIUM_EMAIL}"
+    biometric_enrolled: true
+    pin: "${SIT_PREMIUM_PIN}"
+
+  new_customer:
+    username: "${SIT_NEW_USER}"
+    password: "${SIT_NEW_PASS}"
+    customer_id: "${SIT_NEW_CUSTOMER_ID}"
+    display_name: "Test User New"
+    mobile_number: "${SIT_NEW_MOBILE}"
+    email: "${SIT_NEW_EMAIL}"
+    biometric_enrolled: false
+    pin: "${SIT_NEW_PIN}"

@@ -1,0 +1,184 @@
+# =============================================================================
+# AZURE DEVOPS — Maestro Mobile Banking Test Pipeline
+# =============================================================================
+# Supports Android (hosted agents) and iOS (self-hosted macOS agents).
+# Variable groups must be configured in Azure DevOps Library:
+#   - banking-test-secrets-dev
+#   - banking-test-secrets-sit
+#   - banking-test-secrets-uat
+#   - banking-test-secrets-prod
+# =============================================================================
+
+trigger:
+  branches:
+    include:
+      - main
+      - develop
+      - release/*
+
+pr:
+  branches:
+    include:
+      - main
+      - develop
+
+parameters:
+  - name: environment
+    type: string
+    default: sit
+    values: [dev, sit, uat, prod]
+  - name: platform
+    type: string
+    default: android
+    values: [android, ios, both]
+  - name: suite
+    type: string
+    default: smoke
+    values: [all, login, onboarding, payments, transfers, accounts, cards, smoke]
+
+variables:
+  - group: banking-test-secrets-${{ parameters.environment }}
+  - name: APP_ENV
+    value: ${{ parameters.environment }}
+  - name: TARGET_PLATFORM
+    value: ${{ parameters.platform }}
+
+stages:
+  # ── Quality Gate ──────────────────────────────────────────────────────────
+  - stage: QualityGate
+    displayName: Security & Quality Gate
+    jobs:
+      - job: SecurityScan
+        displayName: Hardcoded Credential Scan
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - checkout: self
+
+          - script: |
+              chmod +x maestro/utilities/security_scan.sh
+              ./maestro/utilities/security_scan.sh .
+            displayName: Security scan
+            failOnStderr: false
+
+          - script: |
+              python3 -m pip install pyyaml --quiet
+              python3 -c "
+              import yaml, sys
+              errors = []
+              import os
+              for root, dirs, files in os.walk('maestro/flows'):
+                for f in files:
+                  if f.endswith('.yaml'):
+                    p = os.path.join(root, f)
+                    try:
+                      yaml.safe_load(open(p).read())
+                    except Exception as e:
+                      errors.append(f'{p}: {e}')
+              if errors:
+                [print('FAIL:', e) for e in errors]
+                sys.exit(1)
+              print('All YAML valid')
+              "
+            displayName: Validate YAML syntax
+
+  # ── Android Tests ─────────────────────────────────────────────────────────
+  - stage: AndroidTests
+    displayName: Android Tests
+    dependsOn: QualityGate
+    condition: |
+      and(
+        succeeded(),
+        or(
+          eq('${{ parameters.platform }}', 'android'),
+          eq('${{ parameters.platform }}', 'both')
+        )
+      )
+    jobs:
+      - job: MaestroAndroid
+        displayName: Run Android Tests
+        pool:
+          vmImage: macOS-13
+        timeoutInMinutes: 60
+        steps:
+          - checkout: self
+
+          - task: JavaToolInstaller@0
+            inputs:
+              versionSpec: "17"
+              jdkArchitectureOption: x64
+              jdkSourceOption: PreInstalled
+
+          - script: |
+              curl -Ls "https://get.maestro.mobile.dev" | bash
+              echo "##vso[task.prependpath]$HOME/.maestro/bin"
+            displayName: Install Maestro
+
+          - script: |
+              chmod +x scripts/api_health_check.sh
+              ./scripts/api_health_check.sh $(APP_ENV)
+            displayName: API Health Check
+
+          - script: |
+              chmod +x scripts/run_tests.sh
+              ./scripts/run_tests.sh \
+                --env $(APP_ENV) \
+                --platform android \
+                --suite ${{ parameters.suite }}
+            displayName: Run Maestro Tests
+            env:
+              APP_ENV: $(APP_ENV)
+              ANDROID_DEVICE_UDID: $(ANDROID_DEVICE_UDID)
+
+          - task: PublishTestResults@2
+            condition: always()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: "maestro/reports/raw/*.xml"
+              testRunTitle: "Maestro Android — $(APP_ENV)"
+
+          - task: PublishBuildArtifacts@1
+            condition: always()
+            inputs:
+              pathToPublish: maestro/reports
+              artifactName: TestReport-Android-$(APP_ENV)
+
+  # ── iOS Tests ─────────────────────────────────────────────────────────────
+  - stage: iOSTests
+    displayName: iOS Tests
+    dependsOn: QualityGate
+    condition: |
+      and(
+        succeeded(),
+        or(
+          eq('${{ parameters.platform }}', 'ios'),
+          eq('${{ parameters.platform }}', 'both')
+        )
+      )
+    jobs:
+      - job: MaestroiOS
+        displayName: Run iOS Tests
+        pool:
+          name: "macOS-SelfHosted"  # Replace with your self-hosted macOS agent pool
+        timeoutInMinutes: 90
+        steps:
+          - checkout: self
+
+          - script: |
+              curl -Ls "https://get.maestro.mobile.dev" | bash
+              echo "##vso[task.prependpath]$HOME/.maestro/bin"
+            displayName: Install Maestro
+
+          - script: |
+              chmod +x scripts/run_tests.sh
+              ./scripts/run_tests.sh \
+                --env $(APP_ENV) \
+                --platform ios \
+                --suite ${{ parameters.suite }}
+            displayName: Run Maestro iOS Tests
+
+          - task: PublishBuildArtifacts@1
+            condition: always()
+            inputs:
+              pathToPublish: maestro/reports
+              artifactName: TestReport-iOS-$(APP_ENV)

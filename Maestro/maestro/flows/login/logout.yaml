@@ -1,0 +1,73 @@
+# =============================================================================
+# FLOW: Logout
+# =============================================================================
+# Safe logout flow — clears session and verifies login screen is shown.
+# =============================================================================
+
+appId: ${APP_ID}
+
+tags:
+  - login
+  - logout
+  - smoke
+  - regression
+
+---
+- runFlow: ../reusable/_navigate_to_home.yaml
+
+- takeScreenshot: pre_logout
+
+# Open profile / menu
+- tapOn:
+    anyOf:
+      - id: "tab_profile"
+      - id: "btn_menu"
+      - id: "btn_hamburger"
+      - id: "icon_profile"
+
+- waitForAnimationToComplete
+
+# Navigate to settings if profile menu nests it
+- optional: true
+  tapOn:
+    anyOf:
+      - id: "menu_settings"
+      - text: "Settings"
+    optional: true
+
+- tapOn:
+    anyOf:
+      - id: "btn_logout"
+      - id: "btn_sign_out"
+      - text: "Logout"
+      - text: "Log out"
+      - text: "Sign out"
+
+- waitForAnimationToComplete
+
+# Confirm logout dialog if shown
+- optional: true
+  tapOn:
+    anyOf:
+      - text: "Logout"
+      - text: "Confirm"
+      - text: "Yes"
+      - id: "btn_confirm_logout"
+    optional: true
+
+- waitForAnimationToComplete:
+    timeout: 5000
+
+- assertVisible:
+    anyOf:
+      - id: "screen_login"
+      - id: "screen_welcome"
+      - text: "Sign in"
+      - text: "Log in"
+
+- takeScreenshot: logout_success
+
+- evalScript: ${js:
+    output.log('[AUDIT] User logged out successfully');
+    output.log('[AUDIT] Timestamp: ' + new Date().toISOString());
+  }

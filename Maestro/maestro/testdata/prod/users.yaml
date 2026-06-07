@@ -1,0 +1,37 @@
+# =============================================================================
+# PROD ENVIRONMENT — USER TEST DATA
+# =============================================================================
+# All values sourced from environment variables / secrets store.
+# Never hardcode credentials. Rotate secrets before each release.
+# =============================================================================
+
+users:
+  standard_customer:
+    username: "${PROD_STANDARD_USER}"
+    password: "${PROD_STANDARD_PASS}"
+    customer_id: "${PROD_STANDARD_CUSTOMER_ID}"
+    display_name: "Test User One"
+    mobile_number: "${PROD_STANDARD_MOBILE}"
+    email: "${PROD_STANDARD_EMAIL}"
+    biometric_enrolled: true
+    pin: "${PROD_STANDARD_PIN}"
+
+  premium_customer:
+    username: "${PROD_PREMIUM_USER}"
+    password: "${PROD_PREMIUM_PASS}"
+    customer_id: "${PROD_PREMIUM_CUSTOMER_ID}"
+    display_name: "Test User Premium"
+    mobile_number: "${PROD_PREMIUM_MOBILE}"
+    email: "${PROD_PREMIUM_EMAIL}"
+    biometric_enrolled: true
+    pin: "${PROD_PREMIUM_PIN}"
+
+  new_customer:
+    username: "${PROD_NEW_USER}"
+    password: "${PROD_NEW_PASS}"
+    customer_id: "${PROD_NEW_CUSTOMER_ID}"
+    display_name: "Test User New"
+    mobile_number: "${PROD_NEW_MOBILE}"
+    email: "${PROD_NEW_EMAIL}"
+    biometric_enrolled: false
+    pin: "${PROD_NEW_PIN}"

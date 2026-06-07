@@ -1,0 +1,120 @@
+# =============================================================================
+# FLOW: QR Code Payment
+# =============================================================================
+# Scans a QR code and completes merchant payment.
+# For automated testing, uses a static QR payload injected via env var.
+# Environment Variables: APP_ID, QR_AMOUNT, OTP_VALUE
+# =============================================================================
+
+appId: ${APP_ID}
+
+tags:
+  - payments
+  - qr
+  - regression
+
+---
+- runFlow: ../reusable/_navigate_to_home.yaml
+
+- takeScreenshot: qr_payment_start
+
+# Navigate to QR Pay
+- tapOn:
+    anyOf:
+      - id: "tab_payments"
+      - text: "Payments"
+
+- tapOn:
+    anyOf:
+      - id: "option_qr_payment"
+      - text: "QR Pay"
+      - text: "Scan QR"
+      - text: "Pay by QR"
+
+- waitForAnimationToComplete
+
+- takeScreenshot: qr_scanner_open
+
+# Camera permission already granted in config
+- assertVisible:
+    anyOf:
+      - id: "screen_qr_scanner"
+      - id: "view_camera_preview"
+      - text: "Scan a QR code"
+      - text: "Point your camera"
+
+# In test environments, the app reads from a mock QR inject via deep link
+# The actual QR scanning simulation depends on device farm / emulator support
+- optional: true
+  tapOn:
+    anyOf:
+      - id: "btn_enter_code_manually"
+      - text: "Enter code manually"
+    optional: true
+
+- optional: true
+  tapOn:
+    id: "input_qr_manual"
+    optional: true
+
+- optional: true
+  inputText: ${QR_MANUAL_PAYLOAD}
+  optional: true
+
+- optional: true
+  tapOn:
+    anyOf:
+      - id: "btn_confirm_qr"
+      - text: "Confirm"
+    optional: true
+
+- waitForAnimationToComplete
+
+- takeScreenshot: qr_payment_details
+
+# Confirm merchant details loaded
+- optional: true
+  assertVisible:
+    anyOf:
+      - id: "label_merchant_name"
+      - text: "Merchant"
+    optional: true
+
+# Enter / confirm amount
+- optional: true
+  tapOn:
+    id: "input_amount"
+    optional: true
+
+- optional: true
+  inputText: ${QR_AMOUNT}
+  optional: true
+
+- tapOn:
+    anyOf:
+      - id: "btn_pay"
+      - id: "btn_confirm_payment"
+      - text: "Pay"
+      - text: "Confirm payment"
+
+# Auth
+- optional: true
+  runFlow: ../reusable/_otp_entry.yaml
+  optional: true
+
+- waitForAnimationToComplete:
+    timeout: 15000
+
+- assertVisible:
+    anyOf:
+      - text: "Payment successful"
+      - text: "Payment sent"
+      - id: "screen_payment_success"
+
+- takeScreenshot: qr_payment_success
+
+- evalScript: ${js:
+    output.log('[AUDIT] QR Payment completed');
+    output.log('[AUDIT] Amount: ' + (env.QR_AMOUNT || 'masked'));
+    output.log('[AUDIT] Timestamp: ' + new Date().toISOString());
+  }

@@ -1,0 +1,75 @@
+# =============================================================================
+# ENVIRONMENT CONFIGURATION
+# =============================================================================
+# Central environment registry — the ONLY place to change environment targets.
+# Switch active environment by changing the `active` value below.
+# Never hardcode URLs, credentials, or IDs in test flows.
+# =============================================================================
+
+active: dev
+
+environments:
+  dev:
+    name: "Development"
+    base_url: "https://api-dev.bankingapp.internal"
+    web_url: "https://dev.bankingapp.internal"
+    api_version: "v1"
+    timeout_ms: 15000
+    retry_count: 3
+    feature_flags_url: "https://flags-dev.bankingapp.internal"
+    api_health_endpoint: "/health"
+    log_level: "DEBUG"
+    screenshot_on_failure: true
+    video_recording: false
+
+  sit:
+    name: "System Integration Testing"
+    base_url: "https://api-sit.bankingapp.internal"
+    web_url: "https://sit.bankingapp.internal"
+    api_version: "v1"
+    timeout_ms: 20000
+    retry_count: 3
+    feature_flags_url: "https://flags-sit.bankingapp.internal"
+    api_health_endpoint: "/health"
+    log_level: "INFO"
+    screenshot_on_failure: true
+    video_recording: false
+
+  uat:
+    name: "User Acceptance Testing"
+    base_url: "https://api-uat.bankingapp.internal"
+    web_url: "https://uat.bankingapp.internal"
+    api_version: "v1"
+    timeout_ms: 25000
+    retry_count: 2
+    feature_flags_url: "https://flags-uat.bankingapp.internal"
+    api_health_endpoint: "/health"
+    log_level: "INFO"
+    screenshot_on_failure: true
+    video_recording: true
+
+  prod:
+    name: "Production"
+    base_url: "https://api.bankingapp.com"
+    web_url: "https://bankingapp.com"
+    api_version: "v1"
+    timeout_ms: 30000
+    retry_count: 2
+    feature_flags_url: "https://flags.bankingapp.com"
+    api_health_endpoint: "/health"
+    log_level: "WARN"
+    screenshot_on_failure: false
+    video_recording: false
+
+# =============================================================================
+# COMPLIANCE TAGS
+# Reference: PSD2, FCA, PCI DSS, GDPR
+# Used in audit logs and test reports
+# =============================================================================
+compliance:
+  pci_dss_version: "4.0"
+  psd2_enabled: true
+  fca_registered: true
+  gdpr_region: "UK"
+  data_residency: "UK"
+  audit_log_retention_days: 90

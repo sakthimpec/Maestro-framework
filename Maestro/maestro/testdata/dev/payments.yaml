@@ -1,0 +1,47 @@
+# =============================================================================
+# DEV ENVIRONMENT — PAYMENT TEST DATA
+# =============================================================================
+
+bill_payments:
+  electricity:
+    biller_name: "${DEV_BILLER_ELECTRICITY_NAME}"
+    biller_id: "${DEV_BILLER_ELECTRICITY_ID}"
+    consumer_number: "${DEV_BILLER_ELECTRICITY_CONSUMER}"
+    amount: "85.00"
+    currency: "GBP"
+
+  broadband:
+    biller_name: "${DEV_BILLER_BROADBAND_NAME}"
+    biller_id: "${DEV_BILLER_BROADBAND_ID}"
+    consumer_number: "${DEV_BILLER_BROADBAND_CONSUMER}"
+    amount: "39.99"
+    currency: "GBP"
+
+  council_tax:
+    biller_name: "${DEV_BILLER_COUNCIL_NAME}"
+    biller_id: "${DEV_BILLER_COUNCIL_ID}"
+    consumer_number: "${DEV_BILLER_COUNCIL_CONSUMER}"
+    amount: "142.00"
+    currency: "GBP"
+
+mobile_topup:
+  o2:
+    operator: "O2"
+    mobile_number: "${DEV_TOPUP_O2_MOBILE}"
+    amount: "10.00"
+  three:
+    operator: "Three"
+    mobile_number: "${DEV_TOPUP_THREE_MOBILE}"
+    amount: "20.00"
+
+qr_payments:
+  merchant_qr_static: "${DEV_QR_STATIC_PAYLOAD}"
+  merchant_qr_dynamic: "${DEV_QR_DYNAMIC_ENDPOINT}"
+  max_qr_amount: "500.00"
+
+card_payments:
+  debit_card_number: "${DEV_DEBIT_CARD_NUMBER}"
+  credit_card_number: "${DEV_CREDIT_CARD_NUMBER}"
+  cvv: "${DEV_CARD_CVV}"
+  expiry: "${DEV_CARD_EXPIRY}"
+  billing_postcode: "${DEV_CARD_POSTCODE}"

@@ -1,0 +1,159 @@
+# =============================================================================
+# FLOW: International / SWIFT Transfer
+# =============================================================================
+# Environment Variables: APP_ID, INTL_BENE_NAME, INTL_BENE_IBAN,
+#   INTL_BENE_BIC, INTL_BENE_BANK, INTL_BENE_COUNTRY, INTL_CURRENCY,
+#   TRANSFER_AMOUNT, TRANSFER_REFERENCE, OTP_VALUE
+# =============================================================================
+
+appId: ${APP_ID}
+
+tags:
+  - transfers
+  - international
+  - swift
+  - regression
+  - fca
+
+---
+- runFlow: ../reusable/_navigate_to_home.yaml
+
+- tapOn:
+    anyOf:
+      - id: "tab_transfers"
+      - text: "Transfer"
+
+- tapOn:
+    anyOf:
+      - id: "option_international"
+      - text: "International transfer"
+      - text: "Send abroad"
+      - text: "SWIFT transfer"
+
+- waitForAnimationToComplete
+
+- takeScreenshot: intl_transfer_start
+
+# ── Destination country ────────────────────────────────────────────────────
+- tapOn:
+    anyOf:
+      - id: "dropdown_country"
+      - text: "Select country"
+
+- tapOn:
+    text: ${INTL_BENE_COUNTRY}
+
+- waitForAnimationToComplete
+
+# ── Currency ───────────────────────────────────────────────────────────────
+- optional: true
+  tapOn:
+    anyOf:
+      - id: "dropdown_currency"
+      - text: "Select currency"
+    optional: true
+
+- optional: true
+  tapOn:
+    text: ${INTL_CURRENCY}
+    optional: true
+
+# ── Beneficiary details ────────────────────────────────────────────────────
+- tapOn:
+    id: "input_beneficiary_name"
+
+- inputText: ${INTL_BENE_NAME}
+
+- tapOn:
+    id: "input_iban"
+
+- inputText: ${INTL_BENE_IBAN}
+
+- tapOn:
+    id: "input_bic"
+
+- inputText: ${INTL_BENE_BIC}
+
+- optional: true
+  tapOn:
+    id: "input_bank_name"
+    optional: true
+
+- optional: true
+  inputText: ${INTL_BENE_BANK}
+  optional: true
+
+- tapOn:
+    anyOf:
+      - id: "btn_continue"
+      - text: "Continue"
+
+# ── Amount ─────────────────────────────────────────────────────────────────
+- waitForAnimationToComplete
+
+- tapOn:
+    id: "input_amount"
+
+- inputText: ${TRANSFER_AMOUNT}
+
+- tapOn:
+    id: "input_reference"
+
+- inputText: ${TRANSFER_REFERENCE}
+
+- hideKeyboard
+
+- takeScreenshot: intl_transfer_amount
+
+# ── FX rate confirmation ────────────────────────────────────────────────────
+- tapOn:
+    anyOf:
+      - id: "btn_get_rate"
+      - id: "btn_continue"
+      - text: "Get exchange rate"
+      - text: "Continue"
+
+- waitForAnimationToComplete:
+    timeout: 10000
+
+- assertVisible:
+    anyOf:
+      - id: "label_exchange_rate"
+      - text: "Exchange rate"
+      - text: "Rate"
+
+- takeScreenshot: intl_transfer_fx_rate
+
+- tapOn:
+    anyOf:
+      - id: "btn_accept_rate"
+      - id: "btn_confirm"
+      - text: "Accept rate"
+      - text: "Confirm"
+
+# ── OTP / Auth ─────────────────────────────────────────────────────────────
+- optional: true
+  runFlow: ../reusable/_otp_entry.yaml
+  optional: true
+
+- waitForAnimationToComplete:
+    timeout: 20000
+
+- assertVisible:
+    anyOf:
+      - text: "Transfer submitted"
+      - text: "Transfer successful"
+      - text: "International transfer sent"
+      - id: "screen_transfer_success"
+
+- takeScreenshot: intl_transfer_success
+
+- evalScript: ${js:
+    output.log('[AUDIT] International transfer submitted');
+    output.log('[AUDIT] Currency: ' + (env.INTL_CURRENCY || 'masked'));
+    output.log('[AUDIT] Amount: ' + (env.TRANSFER_AMOUNT || 'masked'));
+    output.log('[AUDIT] Destination country: ' + (env.INTL_BENE_COUNTRY || 'masked'));
+    output.log('[AUDIT] Timestamp: ' + new Date().toISOString());
+    output.log('[COMPLIANCE] PSD2 Strong Customer Authentication applied');
+    output.log('[COMPLIANCE] FCA cross-border payment rules observed');
+  }

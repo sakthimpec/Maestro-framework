@@ -1,0 +1,61 @@
+# =============================================================================
+# DEV ENVIRONMENT — USER TEST DATA
+# =============================================================================
+# IMPORTANT: This file contains SYNTHETIC test data only.
+# All values below are fictional and do not represent real individuals.
+# Real credentials must NEVER be committed. Use secrets management instead.
+# Rotate these values in the secrets store before each release.
+# =============================================================================
+
+users:
+  standard_customer:
+    username: "${DEV_STANDARD_USER}"
+    password: "${DEV_STANDARD_PASS}"
+    customer_id: "${DEV_STANDARD_CUSTOMER_ID}"
+    display_name: "Test User One"
+    mobile_number: "${DEV_STANDARD_MOBILE}"
+    email: "${DEV_STANDARD_EMAIL}"
+    biometric_enrolled: true
+    pin: "${DEV_STANDARD_PIN}"
+
+  premium_customer:
+    username: "${DEV_PREMIUM_USER}"
+    password: "${DEV_PREMIUM_PASS}"
+    customer_id: "${DEV_PREMIUM_CUSTOMER_ID}"
+    display_name: "Test User Premium"
+    mobile_number: "${DEV_PREMIUM_MOBILE}"
+    email: "${DEV_PREMIUM_EMAIL}"
+    biometric_enrolled: true
+    pin: "${DEV_PREMIUM_PIN}"
+
+  new_customer:
+    username: "${DEV_NEW_USER}"
+    password: "${DEV_NEW_PASS}"
+    customer_id: "${DEV_NEW_CUSTOMER_ID}"
+    display_name: "Test User New"
+    mobile_number: "${DEV_NEW_MOBILE}"
+    email: "${DEV_NEW_EMAIL}"
+    biometric_enrolled: false
+    pin: "${DEV_NEW_PIN}"
+
+  locked_customer:
+    username: "${DEV_LOCKED_USER}"
+    password: "${DEV_LOCKED_PASS}"
+    customer_id: "${DEV_LOCKED_CUSTOMER_ID}"
+    display_name: "Test User Locked"
+    mobile_number: "${DEV_LOCKED_MOBILE}"
+    email: "${DEV_LOCKED_EMAIL}"
+    biometric_enrolled: false
+    pin: "${DEV_LOCKED_PIN}"
+
+  international_customer:
+    username: "${DEV_INTL_USER}"
+    password: "${DEV_INTL_PASS}"
+    customer_id: "${DEV_INTL_CUSTOMER_ID}"
+    display_name: "Test User International"
+    mobile_number: "${DEV_INTL_MOBILE}"
+    email: "${DEV_INTL_EMAIL}"
+    biometric_enrolled: false
+    pin: "${DEV_INTL_PIN}"
+    swift_enabled: true
+    sepa_enabled: true

@@ -1,0 +1,46 @@
+# =============================================================================
+# REUSABLE — OTP ENTRY
+# =============================================================================
+# Handles one-time password entry across login, payments, and transfers.
+# OTP value must be provided via OTP_VALUE env var (never hardcoded).
+# For automated environments: OTP is fetched from the test OTP service.
+# =============================================================================
+
+appId: ${APP_ID}
+---
+# Wait for OTP screen to appear
+- assertVisible:
+    anyOf:
+      - id: "screen_otp"
+      - text: "Enter your OTP"
+      - text: "One-time password"
+      - text: "Verification code"
+
+- waitForAnimationToComplete
+
+# Support both single-field and split-digit OTP fields
+- optional: true
+  tapOn:
+    id: "input_otp_field"
+  optional: true
+
+- optional: true
+  tapOn:
+    id: "otp_digit_1"
+  optional: true
+
+- inputText: ${OTP_VALUE}
+
+- waitForAnimationToComplete
+
+# Tap Verify / Confirm / Submit
+- tapOn:
+    anyOf:
+      - id: "btn_verify_otp"
+      - id: "btn_confirm"
+      - id: "btn_submit"
+      - text: "Verify"
+      - text: "Confirm"
+      - text: "Submit"
+
+- waitForAnimationToComplete

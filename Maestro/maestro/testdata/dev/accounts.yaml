@@ -1,0 +1,66 @@
+# =============================================================================
+# DEV ENVIRONMENT — ACCOUNT TEST DATA
+# =============================================================================
+# All account numbers retrieved from environment variables or secrets store.
+# Format: UK sort code + account number (anonymized in logs/reports).
+# =============================================================================
+
+accounts:
+  current_account_gbp:
+    account_number: "${DEV_CURRENT_ACC_NUMBER}"
+    sort_code: "${DEV_CURRENT_SORT_CODE}"
+    iban: "${DEV_CURRENT_IBAN}"
+    currency: "GBP"
+    account_type: "CURRENT"
+    balance_display_name: "Current Account"
+    owner_customer_id: "${DEV_STANDARD_CUSTOMER_ID}"
+
+  savings_account_gbp:
+    account_number: "${DEV_SAVINGS_ACC_NUMBER}"
+    sort_code: "${DEV_SAVINGS_SORT_CODE}"
+    iban: "${DEV_SAVINGS_IBAN}"
+    currency: "GBP"
+    account_type: "SAVINGS"
+    balance_display_name: "Easy Saver"
+    owner_customer_id: "${DEV_STANDARD_CUSTOMER_ID}"
+
+  isa_account_gbp:
+    account_number: "${DEV_ISA_ACC_NUMBER}"
+    sort_code: "${DEV_ISA_SORT_CODE}"
+    iban: "${DEV_ISA_IBAN}"
+    currency: "GBP"
+    account_type: "ISA"
+    balance_display_name: "Cash ISA"
+    owner_customer_id: "${DEV_PREMIUM_CUSTOMER_ID}"
+
+  euro_account:
+    account_number: "${DEV_EUR_ACC_NUMBER}"
+    iban: "${DEV_EUR_IBAN}"
+    bic: "${DEV_EUR_BIC}"
+    currency: "EUR"
+    account_type: "CURRENT"
+    balance_display_name: "Euro Account"
+    owner_customer_id: "${DEV_INTL_CUSTOMER_ID}"
+
+beneficiaries:
+  domestic_beneficiary:
+    name: "${DEV_BENE1_NAME}"
+    account_number: "${DEV_BENE1_ACC_NUMBER}"
+    sort_code: "${DEV_BENE1_SORT_CODE}"
+    bank_name: "${DEV_BENE1_BANK}"
+    reference: "RENT"
+
+  international_beneficiary:
+    name: "${DEV_BENE2_NAME}"
+    iban: "${DEV_BENE2_IBAN}"
+    bic: "${DEV_BENE2_BIC}"
+    bank_name: "${DEV_BENE2_BANK}"
+    country: "DE"
+    currency: "EUR"
+    reference: "INVOICE"
+
+transfer_amounts:
+  small: "10.00"
+  medium: "250.00"
+  large: "1000.00"
+  max_daily_limit: "10000.00"

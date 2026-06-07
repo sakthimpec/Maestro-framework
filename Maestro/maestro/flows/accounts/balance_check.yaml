@@ -1,0 +1,75 @@
+# =============================================================================
+# FLOW: Balance Check
+# =============================================================================
+# Verifies balance is visible for each account type.
+# Uses balance masking validation (PCI DSS compliance).
+# =============================================================================
+
+appId: ${APP_ID}
+
+tags:
+  - accounts
+  - balance
+  - smoke
+  - pci
+
+---
+- runFlow: ../reusable/_navigate_to_home.yaml
+
+- takeScreenshot: balance_check_start
+
+# ── Check balance is displayed ─────────────────────────────────────────────
+- assertVisible:
+    anyOf:
+      - id: "label_available_balance"
+      - id: "label_balance"
+      - text: "Available balance"
+
+# ── Toggle balance visibility (hide/show) ─────────────────────────────────
+- optional: true
+  tapOn:
+    anyOf:
+      - id: "btn_toggle_balance"
+      - id: "icon_eye"
+      - id: "icon_hide_balance"
+    optional: true
+
+- waitForAnimationToComplete
+
+- takeScreenshot: balance_hidden
+
+# Toggle back visible
+- optional: true
+  tapOn:
+    anyOf:
+      - id: "btn_toggle_balance"
+      - id: "icon_eye"
+    optional: true
+
+- waitForAnimationToComplete
+
+- takeScreenshot: balance_visible
+
+# ── Navigate to savings ────────────────────────────────────────────────────
+- optional: true
+  tapOn:
+    anyOf:
+      - id: "account_card_savings"
+      - text: "Easy Saver"
+      - text: "Savings"
+    optional: true
+
+- optional: true
+  assertVisible:
+    anyOf:
+      - text: "Available balance"
+      - text: "Current balance"
+    optional: true
+
+- takeScreenshot: balance_check_complete
+
+- evalScript: ${js:
+    output.log('[AUDIT] Balance check completed');
+    output.log('[AUDIT] Balance values NOT logged (PCI DSS compliance)');
+    output.log('[AUDIT] Timestamp: ' + new Date().toISOString());
+  }

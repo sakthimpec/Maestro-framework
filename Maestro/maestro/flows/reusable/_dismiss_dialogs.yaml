@@ -1,0 +1,52 @@
+# =============================================================================
+# REUSABLE — DISMISS SYSTEM DIALOGS
+# =============================================================================
+# Handles OS permission popups, battery warnings, and update prompts
+# that appear non-deterministically. Safe to run before any flow.
+# =============================================================================
+
+appId: ${APP_ID}
+---
+# Allow notification permission (iOS)
+- optional: true
+  tapOn:
+    text: "Allow"
+    optional: true
+
+# Dismiss biometric enrolment prompt if unexpected
+- optional: true
+  tapOn:
+    text: "Not Now"
+    optional: true
+
+- optional: true
+  tapOn:
+    text: "Skip"
+    optional: true
+
+- optional: true
+  tapOn:
+    text: "Later"
+    optional: true
+
+# Dismiss app update prompt
+- optional: true
+  tapOn:
+    text: "Update Later"
+    optional: true
+
+- optional: true
+  tapOn:
+    text: "Cancel"
+    optional: true
+
+# Close any modal overlays
+- optional: true
+  tapOn:
+    id: "btn_close"
+    optional: true
+
+- optional: true
+  tapOn:
+    id: "btn_dismiss"
+    optional: true

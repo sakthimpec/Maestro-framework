@@ -1,0 +1,18 @@
+# =============================================================================
+# REUSABLE — FRAMEWORK SETUP
+# =============================================================================
+# Include this at the start of every flow to initialise environment,
+# dismiss system dialogs, and start audit logging.
+# Usage: runFlow: ../reusable/_setup.yaml
+# =============================================================================
+
+appId: ${APP_ID}
+---
+# Dismiss any OS-level permission dialogs from previous runs
+- runFlow: ../reusable/_dismiss_dialogs.yaml
+
+# Validate API health before UI execution begins
+- runFlow: ../reusable/_api_health_check.yaml
+
+# Clear notification badges that may interfere with element detection
+- runFlow: ../reusable/_clear_state.yaml

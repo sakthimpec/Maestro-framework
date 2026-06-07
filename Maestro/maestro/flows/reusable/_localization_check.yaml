@@ -1,0 +1,36 @@
+# =============================================================================
+# REUSABLE — LOCALIZATION VALIDATION
+# =============================================================================
+# Verifies UI strings are correctly translated for the active locale.
+# Checks for untranslated fallback text (English appearing in RTL screens).
+# Usage:
+#   runFlow: ../reusable/_localization_check.yaml
+#   env:
+#     LOCALE: ar-SA
+#     EXPECTED_GREETING: "مرحباً"
+#     EXPECTED_SIGNIN_LABEL: "تسجيل الدخول"
+# =============================================================================
+
+appId: ${APP_ID}
+---
+- evalScript: ${js:
+    output.log('[L10N] Locale under test: ' + (env.LOCALE || 'default'));
+    output.log('[L10N] RTL layout: ' + (['ar-SA','ur-PK'].includes(env.LOCALE) ? 'YES' : 'NO'));
+  }
+
+# Verify primary language label on login screen
+- optional: true
+  assertVisible:
+    text: ${EXPECTED_SIGNIN_LABEL}
+    optional: true
+
+# Verify no raw localisation keys visible (e.g. "login.button.label")
+- assertNotVisible:
+    text: "login.button"
+
+- assertNotVisible:
+    text: "common.error"
+
+- evalScript: ${js:
+    output.log('[L10N] Localisation check complete for: ' + (env.LOCALE || 'default'));
+  }

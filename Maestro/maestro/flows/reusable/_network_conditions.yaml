@@ -1,0 +1,21 @@
+# =============================================================================
+# REUSABLE — NETWORK CONDITIONS SIMULATION
+# =============================================================================
+# Simulates degraded network conditions for resilience testing.
+# Requires the app to handle network errors gracefully.
+# Usage:
+#   runFlow: ../reusable/_network_conditions.yaml
+#   env:
+#     NETWORK_PROFILE: slow_3g    # fast_4g | slow_3g | offline | flaky
+# =============================================================================
+
+appId: ${APP_ID}
+---
+- evalScript: ${js:
+    const profile = env.NETWORK_PROFILE || 'fast_4g';
+    output.log('[NETWORK] Applying network profile: ' + profile);
+    // Network throttling is applied at the device farm / proxy layer.
+    // Profiles defined here serve as documentation for the CI configuration.
+    // For local testing: use Android emulator's network settings or
+    // Charles Proxy / mitmproxy for request interception.
+  }

@@ -1,0 +1,70 @@
+# =============================================================================
+# FLOW: Unfreeze Card
+# =============================================================================
+# Pre-requisite: Card must be in "Frozen" state (run freeze_card.yaml first).
+# =============================================================================
+
+appId: ${APP_ID}
+
+tags:
+  - cards
+  - unfreeze
+  - regression
+
+---
+- runFlow: ../reusable/_navigate_to_home.yaml
+
+- tapOn:
+    anyOf:
+      - id: "tab_cards"
+      - text: "Cards"
+
+- waitForAnimationToComplete
+
+- tapOn:
+    anyOf:
+      - id: "card_item_0"
+      - text: "${CARD_DISPLAY_NAME}"
+
+- waitForAnimationToComplete
+
+# Verify card is currently frozen before proceeding
+- assertVisible:
+    anyOf:
+      - text: "Frozen"
+      - text: "Card frozen"
+      - id: "label_card_frozen"
+
+- tapOn:
+    anyOf:
+      - id: "btn_unfreeze_card"
+      - id: "toggle_freeze"
+      - text: "Unfreeze card"
+      - text: "Unlock card"
+
+- waitForAnimationToComplete
+
+- optional: true
+  tapOn:
+    anyOf:
+      - text: "Unfreeze"
+      - text: "Confirm"
+      - id: "btn_confirm_unfreeze"
+    optional: true
+
+- waitForAnimationToComplete
+
+- takeScreenshot: card_unfreeze_result
+
+- assertVisible:
+    anyOf:
+      - text: "Active"
+      - text: "Card active"
+      - text: "Card unlocked"
+      - id: "label_card_active"
+
+- evalScript: ${js:
+    output.log('[AUDIT] Card unfreeze action performed');
+    output.log('[AUDIT] Card: ' + (env.CARD_DISPLAY_NAME || 'masked'));
+    output.log('[AUDIT] Timestamp: ' + new Date().toISOString());
+  }

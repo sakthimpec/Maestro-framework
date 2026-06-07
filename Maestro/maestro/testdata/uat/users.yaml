@@ -1,0 +1,37 @@
+# =============================================================================
+# UAT ENVIRONMENT — USER TEST DATA
+# =============================================================================
+# All values sourced from environment variables / secrets store.
+# Never hardcode credentials. Rotate secrets before each release.
+# =============================================================================
+
+users:
+  standard_customer:
+    username: "${UAT_STANDARD_USER}"
+    password: "${UAT_STANDARD_PASS}"
+    customer_id: "${UAT_STANDARD_CUSTOMER_ID}"
+    display_name: "Test User One"
+    mobile_number: "${UAT_STANDARD_MOBILE}"
+    email: "${UAT_STANDARD_EMAIL}"
+    biometric_enrolled: true
+    pin: "${UAT_STANDARD_PIN}"
+
+  premium_customer:
+    username: "${UAT_PREMIUM_USER}"
+    password: "${UAT_PREMIUM_PASS}"
+    customer_id: "${UAT_PREMIUM_CUSTOMER_ID}"
+    display_name: "Test User Premium"
+    mobile_number: "${UAT_PREMIUM_MOBILE}"
+    email: "${UAT_PREMIUM_EMAIL}"
+    biometric_enrolled: true
+    pin: "${UAT_PREMIUM_PIN}"
+
+  new_customer:
+    username: "${UAT_NEW_USER}"
+    password: "${UAT_NEW_PASS}"
+    customer_id: "${UAT_NEW_CUSTOMER_ID}"
+    display_name: "Test User New"
+    mobile_number: "${UAT_NEW_MOBILE}"
+    email: "${UAT_NEW_EMAIL}"
+    biometric_enrolled: false
+    pin: "${UAT_NEW_PIN}"

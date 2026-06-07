@@ -1,0 +1,21 @@
+# =============================================================================
+# SIT ENVIRONMENT — FEATURE FLAGS
+# =============================================================================
+
+feature_flags:
+  biometric_login: true
+  qr_payments: true
+  international_transfers: true
+  card_freeze_unfreeze: true
+  open_banking: true
+  virtual_assistant: true
+  spend_analytics: true
+  real_time_notifications: true
+  psd2_strong_auth: true
+  voice_banking: false
+  apple_pay: true
+  google_pay: true
+  dark_mode: true
+  multi_language: true
+  accessibility_mode: true
+  crypto_wallet: false

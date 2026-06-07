@@ -1,0 +1,181 @@
+name: Maestro Android Tests
+
+on:
+  push:
+    branches: [main, develop, release/**]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        required: true
+        default: "sit"
+        type: choice
+        options: [dev, sit, uat, prod]
+      suite:
+        description: "Test suite"
+        required: false
+        default: "all"
+        type: choice
+        options: [all, login, onboarding, payments, transfers, accounts, cards]
+      tags:
+        description: "Maestro tags (e.g. smoke)"
+        required: false
+        default: ""
+
+env:
+  APP_ENV: ${{ inputs.environment || 'sit' }}
+  TARGET_SUITE: ${{ inputs.suite || 'all' }}
+  MAESTRO_TAGS: ${{ inputs.tags || 'smoke' }}
+  ANDROID_API_LEVEL: 34
+  ANDROID_TARGET: google_apis
+  ANDROID_ARCH: x86_64
+
+jobs:
+  security-quality-gate:
+    name: Security & Quality Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Security scan — check for hardcoded credentials
+        run: |
+          chmod +x maestro/utilities/security_scan.sh
+          ./maestro/utilities/security_scan.sh .
+        shell: bash
+
+      - name: Validate environment config
+        run: |
+          python3 -c "
+          import yaml, sys
+          with open('maestro/configs/environments.yaml') as f:
+            config = yaml.safe_load(f)
+          env = '${APP_ENV}'
+          if env not in config.get('environments', {}):
+            print(f'ERROR: Environment {env} not found in environments.yaml')
+            sys.exit(1)
+          print(f'Environment {env} config validated')
+          "
+
+      - name: Validate all flow YAML syntax
+        run: |
+          python3 -c "
+          import yaml, os, sys
+          errors = []
+          for root, dirs, files in os.walk('maestro/flows'):
+            for f in files:
+              if f.endswith('.yaml'):
+                path = os.path.join(root, f)
+                try:
+                  yaml.safe_load(open(path).read())
+                except yaml.YAMLError as e:
+                  errors.append(f'{path}: {e}')
+          if errors:
+            for e in errors: print(f'FAIL: {e}')
+            sys.exit(1)
+          print(f'All flow YAML files valid')
+          "
+
+  android-test:
+    name: Android Tests (${{ inputs.suite || 'smoke' }})
+    runs-on: macos-13
+    needs: security-quality-gate
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> $GITHUB_PATH
+
+      - name: AVD Cache
+        uses: actions/cache@v4
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-api${{ env.ANDROID_API_LEVEL }}-v1
+
+      - name: Create AVD
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.ANDROID_API_LEVEL }}
+          target: ${{ env.ANDROID_TARGET }}
+          arch: ${{ env.ANDROID_ARCH }}
+          script: echo "AVD created"
+
+      - name: Download app build
+        run: |
+          # Replace with your artifact download step
+          # e.g. from GitHub Releases, S3, Artifactory
+          echo "[CI] App build download step — configure your artifact source"
+          mkdir -p builds/android
+          # aws s3 cp s3://your-bucket/builds/app-${APP_ENV}.apk builds/android/app.apk
+
+      - name: Configure secrets
+        env:
+          DEV_STANDARD_USER: ${{ secrets.DEV_STANDARD_USER }}
+          DEV_STANDARD_PASS: ${{ secrets.DEV_STANDARD_PASS }}
+          DEV_STANDARD_CUSTOMER_ID: ${{ secrets.DEV_STANDARD_CUSTOMER_ID }}
+          SIT_STANDARD_USER: ${{ secrets.SIT_STANDARD_USER }}
+          SIT_STANDARD_PASS: ${{ secrets.SIT_STANDARD_PASS }}
+          UAT_STANDARD_USER: ${{ secrets.UAT_STANDARD_USER }}
+          UAT_STANDARD_PASS: ${{ secrets.UAT_STANDARD_PASS }}
+        run: |
+          # Export all secrets as env vars (they are already masked in GitHub logs)
+          echo "Secrets exported to environment"
+
+      - name: API health check
+        run: |
+          chmod +x scripts/api_health_check.sh
+          ./scripts/api_health_check.sh ${APP_ENV}
+
+      - name: Run Maestro Tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.ANDROID_API_LEVEL }}
+          target: ${{ env.ANDROID_TARGET }}
+          arch: ${{ env.ANDROID_ARCH }}
+          script: |
+            chmod +x scripts/run_tests.sh
+            ./scripts/run_tests.sh \
+              --env ${APP_ENV} \
+              --platform android \
+              --suite ${TARGET_SUITE} \
+              --tags "${MAESTRO_TAGS}"
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-report-android-${{ env.APP_ENV }}-${{ github.run_id }}
+          path: |
+            maestro/reports/
+            screenshots/android/
+          retention-days: 30
+
+      - name: Post summary to PR
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const reports = fs.readdirSync('maestro/reports').filter(f => f.endsWith('.html'));
+            const summary = reports.length > 0 ? `Report generated: ${reports[0]}` : 'No report generated';
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `## Maestro Test Results — Android (${process.env.APP_ENV})\n${summary}`
+            });

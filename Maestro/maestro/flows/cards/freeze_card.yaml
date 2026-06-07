@@ -1,0 +1,85 @@
+# =============================================================================
+# FLOW: Freeze Card
+# =============================================================================
+# Temporarily freezes a debit or credit card.
+# Verifies the card status updates to "Frozen" after action.
+# =============================================================================
+
+appId: ${APP_ID}
+
+tags:
+  - cards
+  - freeze
+  - regression
+  - security
+
+---
+- runFlow: ../reusable/_navigate_to_home.yaml
+
+- takeScreenshot: cards_start
+
+# ── Navigate to Cards ──────────────────────────────────────────────────────
+- tapOn:
+    anyOf:
+      - id: "tab_cards"
+      - text: "Cards"
+      - text: "My cards"
+
+- waitForAnimationToComplete
+
+- assertVisible:
+    anyOf:
+      - id: "screen_cards"
+      - id: "list_cards"
+      - text: "My cards"
+
+- takeScreenshot: cards_list
+
+# ── Select the target card ─────────────────────────────────────────────────
+- tapOn:
+    anyOf:
+      - id: "card_item_0"
+      - id: "card_debit"
+      - text: "${CARD_DISPLAY_NAME}"
+
+- waitForAnimationToComplete
+
+- takeScreenshot: card_detail
+
+# ── Freeze the card ────────────────────────────────────────────────────────
+- tapOn:
+    anyOf:
+      - id: "btn_freeze_card"
+      - id: "toggle_freeze"
+      - text: "Freeze card"
+      - text: "Lock card"
+
+- waitForAnimationToComplete
+
+# Confirm if dialog shown
+- optional: true
+  tapOn:
+    anyOf:
+      - text: "Freeze"
+      - text: "Confirm"
+      - id: "btn_confirm_freeze"
+    optional: true
+
+- waitForAnimationToComplete
+
+- takeScreenshot: card_freeze_result
+
+# ── Verify card is frozen ──────────────────────────────────────────────────
+- assertVisible:
+    anyOf:
+      - text: "Frozen"
+      - text: "Card frozen"
+      - text: "Card locked"
+      - id: "label_card_frozen"
+
+- evalScript: ${js:
+    output.log('[AUDIT] Card freeze action performed');
+    output.log('[AUDIT] Card: ' + (env.CARD_DISPLAY_NAME || 'masked'));
+    output.log('[SECURITY] Card freeze initiated by authenticated user');
+    output.log('[AUDIT] Timestamp: ' + new Date().toISOString());
+  }

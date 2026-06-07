@@ -1,0 +1,13 @@
+# =============================================================================
+# REUSABLE — TAKE SCREENSHOT WITH METADATA
+# =============================================================================
+# Takes a labelled screenshot and appends to the test execution log.
+# Usage:
+#   runFlow: ../reusable/_take_screenshot.yaml
+#   env:
+#     SCREENSHOT_LABEL: "payment_confirmation"
+# =============================================================================
+
+appId: ${APP_ID}
+---
+- takeScreenshot: ${SCREENSHOT_LABEL:-unlabelled_${timestamp}}

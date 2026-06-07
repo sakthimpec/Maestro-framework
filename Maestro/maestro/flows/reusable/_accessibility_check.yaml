@@ -1,0 +1,40 @@
+# =============================================================================
+# REUSABLE — ACCESSIBILITY SPOT-CHECK
+# =============================================================================
+# Performs lightweight accessibility validation per WCAG 2.1 AA.
+# Run after navigating to any key screen.
+# Full WCAG audit requires dedicated tools (axe, Accessibility Scanner).
+# Usage:
+#   runFlow: ../reusable/_accessibility_check.yaml
+#   env:
+#     SCREEN_NAME: login
+# =============================================================================
+
+appId: ${APP_ID}
+---
+- evalScript: ${js:
+    output.log('[A11Y] Running accessibility spot-check on screen: ' + (env.SCREEN_NAME || 'unknown'));
+    output.log('[A11Y] WCAG 2.1 Level: AA');
+  }
+
+# Verify interactive elements have accessibility labels
+# (Maestro reads accessibilityIdentifier / contentDescription)
+- optional: true
+  assertVisible:
+    anyOf:
+      - id: "input_username"
+      - id: "input_email"
+      - id: "input_customer_id"
+    optional: true
+
+# Verify there are no raw empty accessibility labels on buttons
+# (fully manual check — ensure Accessibility Scanner is run alongside)
+- evalScript: ${js:
+    output.log('[A11Y] Manual checks required:');
+    output.log('[A11Y]   □ Tap targets ≥ 44x44pt');
+    output.log('[A11Y]   □ Text contrast ≥ 4.5:1 (WCAG AA)');
+    output.log('[A11Y]   □ Form fields have visible labels');
+    output.log('[A11Y]   □ Error messages are accessible to screen reader');
+    output.log('[A11Y]   □ No content hidden from assistive technology');
+    output.log('[A11Y] Screen: ' + (env.SCREEN_NAME || 'unknown'));
+  }

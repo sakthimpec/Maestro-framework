@@ -1,0 +1,61 @@
+# =============================================================================
+# FLOW: Biometric Login (Face ID / Fingerprint)
+# =============================================================================
+# Prerequisite: User must be enrolled with biometrics in the app.
+# The first login must use credentials; biometric on subsequent sessions.
+# =============================================================================
+
+appId: ${APP_ID}
+
+tags:
+  - login
+  - biometric
+  - regression
+  - authentication
+
+---
+- runFlow: ../reusable/_setup.yaml
+
+- launchApp:
+    clearState: false
+
+- takeScreenshot: biometric_login_start
+
+# ── Expect biometric prompt on returning user session ──────────────────────
+- assertVisible:
+    anyOf:
+      - id: "screen_biometric_prompt"
+      - id: "btn_use_biometric"
+      - text: "Use Face ID"
+      - text: "Use Fingerprint"
+      - text: "Use Touch ID"
+      - text: "Biometric login"
+
+- waitForAnimationToComplete
+
+# ── Trigger biometric (simulator: auto-pass; real device: physical action) ─
+- tapOn:
+    anyOf:
+      - id: "btn_use_biometric"
+      - id: "btn_face_id"
+      - id: "btn_fingerprint"
+      - text: "Use Face ID"
+      - text: "Use Fingerprint"
+
+# Maestro auto-confirms biometric in simulator mode
+- waitForAnimationToComplete:
+    timeout: 8000
+
+- takeScreenshot: biometric_login_result
+
+# ── Verify dashboard ───────────────────────────────────────────────────────
+- assertVisible:
+    anyOf:
+      - id: "screen_dashboard"
+      - id: "screen_home"
+      - text: "Account summary"
+
+- evalScript: ${js:
+    output.log('[AUDIT] Biometric login completed');
+    output.log('[AUDIT] Timestamp: ' + new Date().toISOString());
+  }

@@ -1,0 +1,139 @@
+# =============================================================================
+# FLOW: Own Account Transfer
+# =============================================================================
+# Transfers funds between the logged-in user's own accounts.
+# Environment Variables: APP_ID, FROM_ACCOUNT, TO_ACCOUNT, TRANSFER_AMOUNT,
+#   TRANSFER_REFERENCE, OTP_VALUE
+# =============================================================================
+
+appId: ${APP_ID}
+
+tags:
+  - transfers
+  - own_account
+  - smoke
+  - regression
+
+---
+- runFlow: ../reusable/_navigate_to_home.yaml
+
+- takeScreenshot: own_transfer_start
+
+# ── Navigate to Transfers ──────────────────────────────────────────────────
+- tapOn:
+    anyOf:
+      - id: "tab_transfers"
+      - text: "Transfer"
+      - text: "Move money"
+
+- waitForAnimationToComplete
+
+- tapOn:
+    anyOf:
+      - id: "option_own_account"
+      - text: "Own account"
+      - text: "Between my accounts"
+
+- waitForAnimationToComplete
+
+- takeScreenshot: own_transfer_screen
+
+# ── Select From account ────────────────────────────────────────────────────
+- tapOn:
+    anyOf:
+      - id: "dropdown_from_account"
+      - text: "From"
+
+- tapOn:
+    anyOf:
+      - text: ${FROM_ACCOUNT}
+      - id: "account_option_current"
+
+- waitForAnimationToComplete
+
+# ── Select To account ──────────────────────────────────────────────────────
+- tapOn:
+    anyOf:
+      - id: "dropdown_to_account"
+      - text: "To"
+
+- tapOn:
+    anyOf:
+      - text: ${TO_ACCOUNT}
+      - id: "account_option_savings"
+
+- waitForAnimationToComplete
+
+# ── Enter amount ───────────────────────────────────────────────────────────
+- tapOn:
+    anyOf:
+      - id: "input_amount"
+      - id: "input_transfer_amount"
+
+- inputText: ${TRANSFER_AMOUNT}
+
+- hideKeyboard
+
+# ── Enter reference (optional) ─────────────────────────────────────────────
+- optional: true
+  tapOn:
+    anyOf:
+      - id: "input_reference"
+      - text: "Reference"
+    optional: true
+
+- optional: true
+  inputText: ${TRANSFER_REFERENCE}
+  optional: true
+
+- takeScreenshot: own_transfer_details
+
+# ── Continue to review ─────────────────────────────────────────────────────
+- tapOn:
+    anyOf:
+      - id: "btn_continue"
+      - text: "Continue"
+      - text: "Review"
+
+- waitForAnimationToComplete
+
+# ── Review and confirm ─────────────────────────────────────────────────────
+- assertVisible:
+    anyOf:
+      - id: "screen_transfer_review"
+      - text: "Review transfer"
+      - text: "Confirm transfer"
+
+- assertVisible: ${TRANSFER_AMOUNT}
+
+- takeScreenshot: own_transfer_review
+
+- tapOn:
+    anyOf:
+      - id: "btn_confirm"
+      - id: "btn_transfer_now"
+      - text: "Confirm"
+      - text: "Transfer now"
+
+# ── Auth ───────────────────────────────────────────────────────────────────
+- optional: true
+  runFlow: ../reusable/_otp_entry.yaml
+  optional: true
+
+- waitForAnimationToComplete:
+    timeout: 15000
+
+# ── Success ────────────────────────────────────────────────────────────────
+- assertVisible:
+    anyOf:
+      - text: "Transfer successful"
+      - text: "Transfer complete"
+      - id: "screen_transfer_success"
+
+- takeScreenshot: own_transfer_success
+
+- evalScript: ${js:
+    output.log('[AUDIT] Own-account transfer completed');
+    output.log('[AUDIT] Amount: ' + (env.TRANSFER_AMOUNT || 'masked'));
+    output.log('[AUDIT] Timestamp: ' + new Date().toISOString());
+  }

@@ -1,0 +1,54 @@
+# =============================================================================
+# REUSABLE — PIN ENTRY
+# =============================================================================
+# Handles numeric PIN entry for login, payment authorisation, and card actions.
+# PIN value sourced from environment variable — never hardcoded.
+# =============================================================================
+
+appId: ${APP_ID}
+---
+- assertVisible:
+    anyOf:
+      - id: "screen_pin"
+      - text: "Enter your PIN"
+      - text: "Enter PIN"
+
+- waitForAnimationToComplete
+
+# Tap each digit individually (handles PIN pad UI)
+- evalScript: ${js:
+    const pin = env.USER_PIN || '';
+    output.log('[PIN] Entering PIN digits via keypad');
+  }
+
+- tapOn:
+    id: "pin_digit_${PIN_DIGIT_1}"
+
+- tapOn:
+    id: "pin_digit_${PIN_DIGIT_2}"
+
+- tapOn:
+    id: "pin_digit_${PIN_DIGIT_3}"
+
+- tapOn:
+    id: "pin_digit_${PIN_DIGIT_4}"
+
+- optional: true
+  tapOn:
+    id: "pin_digit_${PIN_DIGIT_5}"
+    optional: true
+
+- optional: true
+  tapOn:
+    id: "pin_digit_${PIN_DIGIT_6}"
+    optional: true
+
+- waitForAnimationToComplete
+
+- optional: true
+  tapOn:
+    anyOf:
+      - id: "btn_pin_confirm"
+      - text: "Confirm"
+      - text: "OK"
+    optional: true

@@ -1,0 +1,119 @@
+# =============================================================================
+# FLOW: Internal Transfer (to another customer of the same bank)
+# =============================================================================
+# Environment Variables: APP_ID, BENEFICIARY_ACCOUNT, BENEFICIARY_SORT_CODE,
+#   BENEFICIARY_NAME, TRANSFER_AMOUNT, TRANSFER_REFERENCE, OTP_VALUE
+# =============================================================================
+
+appId: ${APP_ID}
+
+tags:
+  - transfers
+  - internal
+  - regression
+
+---
+- runFlow: ../reusable/_navigate_to_home.yaml
+
+- tapOn:
+    anyOf:
+      - id: "tab_transfers"
+      - text: "Transfer"
+
+- tapOn:
+    anyOf:
+      - id: "option_internal_transfer"
+      - text: "Transfer to someone"
+      - text: "New payee"
+      - text: "Internal transfer"
+
+- waitForAnimationToComplete
+
+- takeScreenshot: internal_transfer_start
+
+# ── Beneficiary selection ──────────────────────────────────────────────────
+- optional: true
+  tapOn:
+    anyOf:
+      - id: "btn_add_new_payee"
+      - text: "Add new payee"
+      - text: "New recipient"
+    optional: true
+
+- tapOn:
+    anyOf:
+      - id: "input_beneficiary_name"
+      - id: "input_account_name"
+
+- inputText: ${BENEFICIARY_NAME}
+
+- tapOn:
+    id: "input_sort_code"
+
+- inputText: ${BENEFICIARY_SORT_CODE}
+
+- tapOn:
+    id: "input_account_number"
+
+- inputText: ${BENEFICIARY_ACCOUNT}
+
+- tapOn:
+    anyOf:
+      - id: "btn_continue"
+      - text: "Continue"
+
+- waitForAnimationToComplete
+
+# ── Amount ─────────────────────────────────────────────────────────────────
+- tapOn:
+    id: "input_amount"
+
+- inputText: ${TRANSFER_AMOUNT}
+
+- tapOn:
+    id: "input_reference"
+
+- inputText: ${TRANSFER_REFERENCE}
+
+- hideKeyboard
+
+- tapOn:
+    anyOf:
+      - id: "btn_continue"
+      - text: "Review"
+
+# ── Review & confirm ───────────────────────────────────────────────────────
+- waitForAnimationToComplete
+
+- takeScreenshot: internal_transfer_review
+
+- assertVisible: ${BENEFICIARY_NAME}
+- assertVisible: ${TRANSFER_AMOUNT}
+
+- tapOn:
+    anyOf:
+      - id: "btn_confirm"
+      - text: "Confirm"
+      - text: "Send money"
+
+- optional: true
+  runFlow: ../reusable/_otp_entry.yaml
+  optional: true
+
+- waitForAnimationToComplete:
+    timeout: 15000
+
+- assertVisible:
+    anyOf:
+      - text: "Transfer successful"
+      - text: "Payment sent"
+      - id: "screen_transfer_success"
+
+- takeScreenshot: internal_transfer_success
+
+- evalScript: ${js:
+    output.log('[AUDIT] Internal transfer completed');
+    output.log('[AUDIT] Beneficiary: masked');
+    output.log('[AUDIT] Amount: ' + (env.TRANSFER_AMOUNT || 'masked'));
+    output.log('[AUDIT] Timestamp: ' + new Date().toISOString());
+  }

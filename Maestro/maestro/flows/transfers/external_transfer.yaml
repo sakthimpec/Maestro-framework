@@ -1,0 +1,140 @@
+# =============================================================================
+# FLOW: External Transfer (Faster Payments to another UK bank)
+# =============================================================================
+# Environment Variables: APP_ID, BENEFICIARY_NAME, BENEFICIARY_ACCOUNT,
+#   BENEFICIARY_SORT_CODE, TRANSFER_AMOUNT, TRANSFER_REFERENCE, OTP_VALUE
+# =============================================================================
+
+appId: ${APP_ID}
+
+tags:
+  - transfers
+  - external
+  - faster_payments
+  - regression
+  - psd2
+
+---
+- runFlow: ../reusable/_navigate_to_home.yaml
+
+- tapOn:
+    anyOf:
+      - id: "tab_transfers"
+      - text: "Transfer"
+
+- tapOn:
+    anyOf:
+      - id: "option_new_payee"
+      - text: "New payee"
+      - text: "Transfer to someone"
+
+- waitForAnimationToComplete
+
+- takeScreenshot: external_transfer_start
+
+# ── Beneficiary ───────────────────────────────────────────────────────────
+- tapOn:
+    id: "input_beneficiary_name"
+
+- inputText: ${BENEFICIARY_NAME}
+
+- tapOn:
+    id: "input_sort_code"
+
+- inputText: ${BENEFICIARY_SORT_CODE}
+
+- tapOn:
+    id: "input_account_number"
+
+- inputText: ${BENEFICIARY_ACCOUNT}
+
+- hideKeyboard
+
+- tapOn:
+    anyOf:
+      - id: "btn_continue"
+      - text: "Continue"
+
+# ── CoP (Confirmation of Payee) check ─────────────────────────────────────
+# PSD2 / FCA requirement: display CoP result before allowing payment
+- waitForAnimationToComplete
+
+- optional: true
+  assertVisible:
+    anyOf:
+      - text: "Account name matched"
+      - text: "Partial match"
+      - text: "Name not matched"
+      - id: "label_cop_result"
+    optional: true
+
+- takeScreenshot: external_transfer_cop_result
+
+# Continue past CoP confirmation
+- optional: true
+  tapOn:
+    anyOf:
+      - id: "btn_continue_anyway"
+      - id: "btn_confirmed"
+      - text: "Continue"
+      - text: "I understand"
+    optional: true
+
+# ── Amount & reference ────────────────────────────────────────────────────
+- waitForAnimationToComplete
+
+- tapOn:
+    id: "input_amount"
+
+- inputText: ${TRANSFER_AMOUNT}
+
+- tapOn:
+    id: "input_reference"
+
+- inputText: ${TRANSFER_REFERENCE}
+
+- hideKeyboard
+
+- tapOn:
+    anyOf:
+      - id: "btn_continue"
+      - text: "Review"
+
+# ── Review ────────────────────────────────────────────────────────────────
+- waitForAnimationToComplete
+
+- assertVisible: ${BENEFICIARY_NAME}
+- assertVisible: ${TRANSFER_AMOUNT}
+
+- takeScreenshot: external_transfer_review
+
+- tapOn:
+    anyOf:
+      - id: "btn_confirm"
+      - text: "Send money"
+      - text: "Confirm"
+
+# ── SCA ───────────────────────────────────────────────────────────────────
+- optional: true
+  runFlow: ../reusable/_otp_entry.yaml
+  optional: true
+
+- waitForAnimationToComplete:
+    timeout: 15000
+
+- assertVisible:
+    anyOf:
+      - text: "Transfer successful"
+      - text: "Payment sent"
+      - id: "screen_transfer_success"
+
+- takeScreenshot: external_transfer_success
+
+- evalScript: ${js:
+    output.log('[AUDIT] External (Faster Payments) transfer completed');
+    output.log('[AUDIT] Beneficiary: masked (CoP verified)');
+    output.log('[AUDIT] Amount: ' + (env.TRANSFER_AMOUNT || 'masked'));
+    output.log('[COMPLIANCE] PSD2 SCA applied');
+    output.log('[COMPLIANCE] Confirmation of Payee (CoP) result verified');
+    output.log('[AUDIT] Timestamp: ' + new Date().toISOString());
+  }

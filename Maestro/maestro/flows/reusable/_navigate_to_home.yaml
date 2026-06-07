@@ -1,0 +1,28 @@
+# =============================================================================
+# REUSABLE — NAVIGATE TO HOME DASHBOARD
+# =============================================================================
+# Ensures the app is at the home/dashboard screen.
+# Use after login or when recovering from an unexpected state.
+# =============================================================================
+
+appId: ${APP_ID}
+---
+- optional: true
+  tapOn:
+    id: "tab_home"
+    optional: true
+
+- optional: true
+  tapOn:
+    text: "Home"
+    optional: true
+
+- waitForAnimationToComplete
+
+- assertVisible:
+    anyOf:
+      - id: "screen_dashboard"
+      - id: "screen_home"
+      - text: "Good morning"
+      - text: "Good afternoon"
+      - text: "Good evening"

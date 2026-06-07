@@ -1,0 +1,30 @@
+# =============================================================================
+# DEV ENVIRONMENT — FEATURE FLAGS
+# =============================================================================
+# Feature flags control which features are active in each environment.
+# These mirror the server-side flags but allow local override for testing.
+# =============================================================================
+
+feature_flags:
+  biometric_login: true
+  qr_payments: true
+  international_transfers: true
+  card_freeze_unfreeze: true
+  open_banking: false
+  virtual_assistant: false
+  spend_analytics: true
+  real_time_notifications: true
+  psd2_strong_auth: true
+  voice_banking: false
+  apple_pay: true
+  google_pay: true
+  dark_mode: true
+  multi_language: true
+  accessibility_mode: true
+  crypto_wallet: false
+
+# A/B test variants active in this environment
+ab_tests:
+  login_screen_variant: "A"
+  payment_flow_variant: "control"
+  dashboard_layout: "v2"
